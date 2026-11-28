@@ -184,7 +184,7 @@
       overflow-y: hidden;
       gap: 16px;
       padding: 14px 26px 32px;
-      margin: 0 -4px;
+      margin: 0 -14px;
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -1668,7 +1668,7 @@
 
       els.travelPathLayer = L.layerGroup([], { pane: "explorePathPane" }).addTo(exploreMap);
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png", {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 19,
         pane: 'exploreLabelPane'
       }).addTo(exploreMap);
@@ -1682,8 +1682,7 @@
         minZoom: 2,
         maxZoom: 7
       }).setView([20, 10], 2.4);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 19
       }).addTo(countryMap);
       countryMarkerLayer = L.layerGroup().addTo(countryMap);
@@ -3206,7 +3205,14 @@
         
         // Inline haritayi baslat
         const map = L.map('friendJourneyMapInline', { attributionControl: false, zoomControl: false }).setView([20, 0], 2);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          maxNativeZoom: 16,
+          maxZoom: 18
+        }).addTo(map);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+          maxNativeZoom: 16,
+          maxZoom: 18
+        }).addTo(map);
         
         const valid = docs.filter(r => r.lat && r.lng).sort((a,b) => new Date(a.date) - new Date(b.date));
         if (valid.length > 0) {
@@ -5737,8 +5743,14 @@
           boxZoom: true
         }).setView([20, 0], 2);
         
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxNativeZoom: 16,
+          maxZoom: 18
+        }).addTo(els.journeyMap);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+          maxNativeZoom: 16,
+          maxZoom: 18
         }).addTo(els.journeyMap);
         
         els.journeyPathLayer = L.layerGroup().addTo(els.journeyMap);
