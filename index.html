@@ -648,6 +648,135 @@
       align-items: center;
       justify-content: center;
     }
+
+    /* Multi-visit Route Editor & Detail History */
+    .visits-section {
+      margin: 0 0 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(97,176,255,0.2);
+    }
+    .visits-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .add-visit-btn {
+      border: 1px solid rgba(0,229,255,0.4);
+      background: rgba(0,229,255,0.12);
+      color: #7ce8ff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .add-visit-btn:hover {
+      background: rgba(0,229,255,0.22);
+      border-color: rgba(0,229,255,0.7);
+    }
+    .visits-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .visit-row-card {
+      background: rgba(8,20,38,0.65);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .visit-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .visit-row-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8cc9ff;
+      letter-spacing: 0.2px;
+    }
+    .visit-row-del {
+      border: 1px solid rgba(255,90,90,0.3);
+      background: rgba(255,90,90,0.12);
+      color: #ff9b9b;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .visit-row-del:hover {
+      background: rgba(255,90,90,0.25);
+    }
+    .visit-row-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .visit-row-card label {
+      display: block;
+      font-size: 10px;
+      color: rgba(220,235,255,0.65);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .visit-row-card select,
+    .visit-row-card input[type="date"] {
+      width: 100%;
+      margin: 0;
+    }
+    .city-detail-visits {
+      margin: 14px 0 6px;
+      text-align: left;
+    }
+    .city-detail-visits h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #bfe0ff;
+      font-weight: 700;
+    }
+    .visit-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .visit-history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #eaf4ff;
+    }
+    .visit-history-route {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      min-width: 0;
+    }
+    .visit-history-date {
+      font-size: 11px;
+      color: #9bc4ee;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .journey-dot {
       width: 8px;
       height: 8px;
@@ -852,24 +981,12 @@
               <input id="lngInput" type="number" step="any" placeholder="Ör: 28.9784">
             </div>
           </div>
-          <div class="row2">
-            <div>
-              <label class="field-label">Nereden Geldiniz? (Rota Bağlantısı)</label>
-              <select id="arrivalFromInput">
-                <option value="">Direct / Hub (Yeni Başlangıç)</option>
-              </select>
+          <div class="visits-section">
+            <div class="visits-head">
+              <label class="field-label" style="margin:0;">🗺️ Ziyaretler &amp; Geliş Rotaları</label>
+              <button type="button" id="addVisitRowBtn" class="add-visit-btn">+ Yeni Geliş Ekle</button>
             </div>
-            <div>
-              <label class="field-label">Ulaşım Şekli</label>
-              <select id="transportModeInput">
-                <option value="flight">✈️ Uçak (Uçuş)</option>
-                <option value="car">🚗 Otomobil</option>
-                <option value="train">🚆 Tren</option>
-                <option value="bus">🚌 Otobüs</option>
-                <option value="ship">🚢 Gemi</option>
-                <option value="walking">🚶 Yürüyerek</option>
-              </select>
-            </div>
+            <div id="visitsEditorList" class="visits-editor-list"></div>
           </div>
           <div class="row2">
             <div>
@@ -901,15 +1018,9 @@
               <div class="tag-chip" data-tag="shopping"><span>🛍️</span> Alışveriş</div>
             </div>
           </div>
-          <div class="row2">
-            <div>
-              <label class="field-label" for="dateInput">Tarih</label>
-              <input id="dateInput" type="date">
-            </div>
-            <div>
-              <label class="field-label" for="tripDaysInput">Süre (gün)</label>
-              <input id="tripDaysInput" type="number" min="1" step="1" placeholder="Ör: 4">
-            </div>
+          <div style="margin-bottom:12px;">
+            <label class="field-label" for="tripDaysInput">Toplam Süre (gün)</label>
+            <input id="tripDaysInput" type="number" min="1" step="1" placeholder="Ör: 4">
           </div>
           <div class="row2">
             <div>
@@ -1300,6 +1411,7 @@
       <div class="chart-container">
         <canvas id="cityDetailChart"></canvas>
       </div>
+      <div id="cityDetailVisits" class="city-detail-visits"></div>
       <div id="cityDetailPhotos" class="city-detail-photos"></div>
     </div>
   </div>
@@ -1443,7 +1555,6 @@
       cityInput: document.getElementById("cityInput"),
       citySuggestions: document.getElementById("citySuggestions"),
       countryInput: document.getElementById("countryInput"),
-      dateInput: document.getElementById("dateInput"),
       statusInput: document.getElementById("statusInput"),
       ratingFoodInput: document.getElementById("ratingFoodInput"),
       ratingTransportInput: document.getElementById("ratingTransportInput"),
@@ -1457,8 +1568,9 @@
       photoPreview: document.getElementById("photoPreview"),
       noteInput: document.getElementById("noteInput"),
       visitTypeInput: document.getElementById("visitTypeInput"),
-      arrivalFromInput: document.getElementById("arrivalFromInput"),
-      transportModeInput: document.getElementById("transportModeInput"),
+      visitsEditorList: document.getElementById("visitsEditorList"),
+      addVisitRowBtn: document.getElementById("addVisitRowBtn"),
+      cityDetailVisits: document.getElementById("cityDetailVisits"),
       saveBtn: document.getElementById("saveBtn"),
       manualCoordsToggle: document.getElementById("manualCoordsToggle"),
       manualCoordsFields: document.getElementById("manualCoordsFields"),
@@ -1929,7 +2041,7 @@
       const openJourneyBtn = document.getElementById("openJourneyMapBtn");
       if (openJourneyBtn) openJourneyBtn.addEventListener("click", () => {
         document.getElementById("journeyMapModal").classList.add("open");
-        renderJourneyMap();
+        renderJourneyMap(null);
       });
       const closeJourneyBtn = document.getElementById("closeJourneyMapBtn");
       if (closeJourneyBtn) closeJourneyBtn.addEventListener("click", () => document.getElementById("journeyMapModal").classList.remove("open"));
@@ -2015,6 +2127,34 @@
           }
         });
       }, 150);
+
+      // Ziyaret & Rota Geçmişini Render Et
+      const visitsWrap = els.cityDetailVisits || document.getElementById("cityDetailVisits");
+      if (visitsWrap) {
+        const visits = getRecordVisits(record);
+        const recordMap = new Map(records.map(r => [r.id, r]));
+        const sortedVisits = [...visits].sort((a, b) => {
+          const ta = a.date ? Date.parse(a.date + "T00:00:00") : 0;
+          const tb = b.date ? Date.parse(b.date + "T00:00:00") : 0;
+          return tb - ta;
+        });
+        visitsWrap.innerHTML =
+          `<h4>🗺️ Ziyaret &amp; Rota Geçmişi (${sortedVisits.length})</h4>` +
+          `<div class="visit-history-list">` +
+          sortedVisits.map(v => {
+            const fromLabel = getArrivalLabel(v.arrivalFrom, recordMap);
+            const routeText = v.arrivalFrom
+              ? `${esc(fromLabel)} → ${esc(record.city)}`
+              : `${esc(record.city)} (Bağlantısız)`;
+            const dateText = v.date ? formatDate(v.date) : "Tarih yok";
+            return `
+              <div class="visit-history-item">
+                <span class="visit-history-route"><span>${transportIcon(v.transportMode)}</span><span>${routeText}</span></span>
+                <span class="visit-history-date">📅 ${esc(dateText)}</span>
+              </div>`;
+          }).join("") +
+          `</div>`;
+      }
 
       // Fotoğrafları Render Et
       const photoWrap = document.getElementById("cityDetailPhotos");
@@ -3291,11 +3431,48 @@
       renderAll();
       switchScreen("social");
     };
+    const VALID_TRANSPORT_MODES = ["flight", "car", "train", "bus", "ship", "walking"];
+
+    function normalizeVisits(rawVisits, fallbackArrivalFrom = "", fallbackTransportMode = "flight", fallbackDate = "") {
+      if (Array.isArray(rawVisits) && rawVisits.length > 0) {
+        return rawVisits.map(v => ({
+          arrivalFrom: v && v.arrivalFrom != null ? String(v.arrivalFrom) : "",
+          transportMode: v && VALID_TRANSPORT_MODES.includes(v.transportMode) ? v.transportMode : "flight",
+          date: v && v.date ? String(v.date).trim() : ""
+        }));
+      }
+      return [{
+        arrivalFrom: fallbackArrivalFrom != null ? String(fallbackArrivalFrom) : "",
+        transportMode: VALID_TRANSPORT_MODES.includes(fallbackTransportMode) ? fallbackTransportMode : "flight",
+        date: fallbackDate ? String(fallbackDate).trim() : ""
+      }];
+    }
+
+    function getRecordVisits(item) {
+      if (!item) return [];
+      return normalizeVisits(item.visits, item.arrivalFrom, item.transportMode, item.date);
+    }
+
+    function getPrimaryVisit(visits) {
+      const list = Array.isArray(visits) && visits.length ? visits : [{ arrivalFrom: "", transportMode: "flight", date: "" }];
+      const dated = list.filter(v => v.date).sort((a, b) => Date.parse(b.date + "T00:00:00") - Date.parse(a.date + "T00:00:00"));
+      return dated[0] || list[0];
+    }
+
+    function getArrivalLabel(arrivalFrom, recordMap = null) {
+      if (!arrivalFrom) return "Bağlantısız";
+      if (arrivalFrom === "_home") return `Evim (${HOME_CITY_NAME})`;
+      const source = recordMap ? recordMap.get(arrivalFrom) : records.find(r => r.id === arrivalFrom);
+      return source ? source.city : "Bilinmeyen Şehir";
+    }
+
     function normalizeRecordsArray(list) {
       const input = Array.isArray(list) ? list : [];
       return input.map(item => {
         // Legacy Support: Check both countryCode and code fields
         const cCode = String(item.countryCode || item.code || "").toLowerCase().trim();
+        const visits = normalizeVisits(item.visits, item.arrivalFrom, item.transportMode, item.date);
+        const primary = getPrimaryVisit(visits);
         return {
           id: item.id || crypto.randomUUID(),
           city: String(item.city || "").trim(),
@@ -3304,7 +3481,7 @@
           lat: Number(item.lat), lng: Number(item.lng),
           status: ["visited", "planned", "again"].includes(item.status) ? item.status : "visited",
           visitType: ["holiday", "business", "daytrip", "transit"].includes(item.visitType) ? item.visitType : "holiday",
-          date: item.date || "",
+          date: primary.date || item.date || "",
           ratingOverall: normalizeScore(item.ratingOverall),
           ratingFood: normalizeScore(item.ratingFood),
           ratingTransport: normalizeScore(item.ratingTransport),
@@ -3313,8 +3490,9 @@
           budget: normalizeMoney(item.budget),
           currency: normalizeCurrency(item.currency),
           tripDays: normalizeDays(item.tripDays),
-          arrivalFrom: item.arrivalFrom || "",
-          transportMode: item.transportMode || "flight",
+          arrivalFrom: primary.arrivalFrom || "",
+          transportMode: primary.transportMode || "flight",
+          visits,
           isPublic: item.isPublic !== false,
           photos: normalizePhotos(item.photos),
           tags: Array.isArray(item.tags) ? item.tags : [],
@@ -3336,6 +3514,8 @@
           }
         }
       }
+      const visits = getRecordVisits(item);
+      const primary = getPrimaryVisit(visits);
       return {
         id: item.id || crypto.randomUUID(),
         city: String(item.city || "").trim(),
@@ -3345,7 +3525,7 @@
         lng: Number(item.lng),
         status: ["visited", "planned", "again"].includes(item.status) ? item.status : "visited",
         visitType: ["holiday", "business", "daytrip", "transit"].includes(item.visitType) ? item.visitType : "holiday",
-        date: item.date || "",
+        date: primary.date || item.date || "",
         ratingOverall: normalizeScore(item.ratingOverall),
         ratingFood: normalizeScore(item.ratingFood),
         ratingTransport: normalizeScore(item.ratingTransport),
@@ -3354,8 +3534,9 @@
         budget: normalizeMoney(item.budget),
         currency: normalizeCurrency(item.currency),
         tripDays: normalizeDays(item.tripDays),
-        arrivalFrom: item.arrivalFrom || "",
-        transportMode: item.transportMode || "flight",
+        arrivalFrom: primary.arrivalFrom || "",
+        transportMode: primary.transportMode || "flight",
+        visits,
         isPublic: item.isPublic !== false,
         photos: safePhotos,
         tags: Array.isArray(item.tags) ? item.tags : [],
@@ -3833,7 +4014,9 @@
       event.preventDefault();
       const city = els.cityInput.value.trim();
       const country = els.countryInput.value.trim();
-      const date = els.dateInput.value;
+      const visits = collectVisitsFromEditor();
+      const primaryVisit = getPrimaryVisit(visits);
+      const date = primaryVisit.date || "";
       const status = els.statusInput.value;
       const visitType = els.visitTypeInput ? els.visitTypeInput.value : "holiday";
       const ratingFood = normalizeScore(els.ratingFoodInput.value);
@@ -3936,8 +4119,10 @@
           tags: selectedTags,
           note,
           privacy: isPublic ? "public" : "private",
-          arrivalFrom: els.arrivalFromInput.value || "",
-          transportMode: els.transportModeInput.value || "flight"
+          isPublic,
+          arrivalFrom: primaryVisit.arrivalFrom || "",
+          transportMode: primaryVisit.transportMode || "flight",
+          visits
         };
 
         if (editId) {
@@ -4012,15 +4197,116 @@
       if (button.dataset.action === "delete") {
         if (!confirm("Bu kaydi silmek istiyor musun?")) return;
         userOwnRecords = userOwnRecords.filter(r => r.id !== id);
-        // Clear arrivalFrom references
+        // Clear arrivalFrom references (both top-level and inside visits)
         userOwnRecords.forEach(r => {
           if (r.arrivalFrom === id) r.arrivalFrom = "";
+          if (Array.isArray(r.visits)) {
+            r.visits = r.visits.map(v => v.arrivalFrom === id ? { ...v, arrivalFrom: "" } : v);
+          }
         });
         if (!isFriendView) records = [...userOwnRecords];
         lastLocalMutationAt = Date.now();
         saveRecords();
         deleteCloudRecordImmediately(id); // Background
       }
+    }
+
+    let workingVisits = [];
+
+    function buildArrivalOptionsHtml(excludeId, selectedValue = "") {
+      const others = Array.isArray(records) ? records.filter(r => r.id !== excludeId) : [];
+      let optionsHtml = `<option value="_home"${selectedValue === "_home" ? " selected" : ""}>🏠 Evim (${esc(HOME_CITY_NAME)})</option>`;
+      optionsHtml += `<option value=""${selectedValue === "" ? " selected" : ""}>📍 Bağlantısız (Sadece Pin)</option>`;
+      if (others.length > 0) {
+        optionsHtml += others.map(r => `<option value="${esc(r.id)}"${selectedValue === r.id ? " selected" : ""}>${esc(r.city)}, ${esc(r.country)}</option>`).join("");
+      }
+      return optionsHtml;
+    }
+
+    function buildTransportOptionsHtml(selectedMode = "flight") {
+      const modes = [
+        ["flight", "✈️ Uçak (Uçuş)"],
+        ["car", "🚗 Otomobil"],
+        ["train", "🚆 Tren"],
+        ["bus", "🚌 Otobüs"],
+        ["ship", "🚢 Gemi"],
+        ["walking", "🚶 Yürüyerek"]
+      ];
+      return modes.map(([val, label]) => `<option value="${val}"${selectedMode === val ? " selected" : ""}>${label}</option>`).join("");
+    }
+
+    function renderVisitsEditor() {
+      if (!els.visitsEditorList) return;
+      if (!workingVisits.length) {
+        workingVisits = [{ arrivalFrom: "_home", transportMode: "flight", date: "" }];
+      }
+      const canDelete = workingVisits.length > 1;
+      els.visitsEditorList.innerHTML = workingVisits.map((v, idx) => `
+        <div class="visit-row-card" data-visit-idx="${idx}">
+          <div class="visit-row-top">
+            <span class="visit-row-badge">${idx + 1}. Geliş / Ziyaret</span>
+            ${canDelete ? `<button type="button" class="visit-row-del" data-remove-visit="${idx}">Sil ×</button>` : ""}
+          </div>
+          <div>
+            <label>Nereden Geldiniz? (Rota Bağlantısı)</label>
+            <select class="visit-from-select" data-field="arrivalFrom" data-idx="${idx}">
+              ${buildArrivalOptionsHtml(editId, v.arrivalFrom || "")}
+            </select>
+          </div>
+          <div class="visit-row-grid">
+            <div>
+              <label>Ulaşım Şekli</label>
+              <select class="visit-mode-select" data-field="transportMode" data-idx="${idx}">
+                ${buildTransportOptionsHtml(v.transportMode || "flight")}
+              </select>
+            </div>
+            <div>
+              <label>Tarih</label>
+              <input type="date" class="visit-date-input" data-field="date" data-idx="${idx}" value="${esc(v.date || "")}">
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function collectVisitsFromEditor() {
+      if (!els.visitsEditorList) return normalizeVisits(workingVisits);
+      const rows = Array.from(els.visitsEditorList.querySelectorAll(".visit-row-card"));
+      if (!rows.length) return [{ arrivalFrom: "_home", transportMode: "flight", date: "" }];
+      return rows.map(row => ({
+        arrivalFrom: row.querySelector(".visit-from-select")?.value || "",
+        transportMode: row.querySelector(".visit-mode-select")?.value || "flight",
+        date: row.querySelector(".visit-date-input")?.value || ""
+      }));
+    }
+
+    if (els.addVisitRowBtn) {
+      els.addVisitRowBtn.addEventListener("click", () => {
+        workingVisits = collectVisitsFromEditor();
+        workingVisits.push({ arrivalFrom: "_home", transportMode: "flight", date: "" });
+        renderVisitsEditor();
+      });
+    }
+
+    if (els.visitsEditorList) {
+      els.visitsEditorList.addEventListener("change", (e) => {
+        const target = e.target;
+        const idx = Number(target.dataset.idx);
+        const field = target.dataset.field;
+        if (Number.isInteger(idx) && field && workingVisits[idx]) {
+          workingVisits[idx][field] = target.value;
+        }
+      });
+      els.visitsEditorList.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-remove-visit]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.removeVisit);
+        workingVisits = collectVisitsFromEditor();
+        if (workingVisits.length > 1 && idx >= 0 && idx < workingVisits.length) {
+          workingVisits.splice(idx, 1);
+          renderVisitsEditor();
+        }
+      });
     }
 
     function openAddScreen(id = null) {
@@ -4032,7 +4318,6 @@
         els.addScreenTitle.textContent = "Kaydi Duzenle";
         els.cityInput.value = item.city;
         els.countryInput.value = item.country;
-        els.dateInput.value = item.date || "";
         els.statusInput.value = item.status;
         
         if (els.manualCoordsToggle) {
@@ -4058,32 +4343,13 @@
             chip.classList.toggle("active", selectedTags.includes(chip.dataset.tag));
           });
         }
+        workingVisits = getRecordVisits(item).map(v => ({ ...v }));
       } else {
         els.addScreenTitle.textContent = "Sehir Ekle";
+        workingVisits = [{ arrivalFrom: "_home", transportMode: "flight", date: "" }];
       }
 
-      // Populate Arrival From dropdown (Rota Bağlantısı)
-      const others = Array.isArray(records) ? records.filter(r => r.id !== editId) : [];
-      let optionsHtml = `<option value="_home">🏠 Evim (${esc(HOME_CITY_NAME)})</option>`;
-      optionsHtml += '<option value="">📍 Bağlantısız (Sadece Pin)</option>';
-      
-      if (others.length > 0) {
-        optionsHtml += others.map(r => `<option value="${r.id}">${esc(r.city)}, ${esc(r.country)}</option>`).join("");
-      }
-      els.arrivalFromInput.innerHTML = optionsHtml;
-      
-      if (editId) {
-        const item = records.find(r => r.id === editId);
-        els.arrivalFromInput.value = item.arrivalFrom || "";
-        els.transportModeInput.value = item.transportMode || "flight";
-      } else {
-        els.arrivalFromInput.value = "_home"; // Default to Home
-      }
-
-      const mode = els.transportModeInput.value;
-      const transportField = els.arrivalFromInput.closest('.field');
-      if (transportField) transportField.style.display = (mode === 'flight' || !mode) ? 'none' : 'block';
-
+      renderVisitsEditor();
       renderPhotoPreview();
       switchScreen("add");
       setTimeout(() => els.cityInput.focus(), 40);
@@ -4104,6 +4370,7 @@
       selectedCitySuggestion = null;
       workingPhotos = [];
       selectedTags = [];
+      workingVisits = [{ arrivalFrom: "_home", transportMode: "flight", date: "" }];
       if (els.tagsContainer) {
         els.tagsContainer.querySelectorAll(".tag-chip").forEach(c => c.classList.remove("active"));
       }
@@ -4119,6 +4386,7 @@
       Array.from(els.friendPrivacyInputs).forEach(i => i.checked = (i.value === "public"));
 
       els.addScreenTitle.textContent = "Sehir Ekle";
+      renderVisitsEditor();
       renderPhotoPreview();
     }
 
@@ -4529,8 +4797,10 @@
           const ratingLabels = ["", "Yetersiz", "Kısıtlı", "Kapsamlı", "Tam"];
           const criteriaHtml = scores.length > 0 ? `<span style="font-size:10px; opacity:0.6; margin-left:4px; font-weight:600;">(${scores.length}/4 ${ratingLabels[scores.length]})</span>` : "";
           
+          const itemVisits = getRecordVisits(item);
           const infoChips = [
             hasDate ? "<span class='iinfo'>📅 " + esc(formatDate(item.date)) + "</span>" : "",
+            itemVisits.length > 1 ? "<span class='iinfo' style='border-color:rgba(0,229,255,0.35); color:#7ce8ff;'>🔄 " + itemVisits.length + " ziyaret</span>" : "",
             hasDays ? "<span class='iinfo'>⏱ " + item.tripDays + " gün</span>" : "",
             avgScore > 0 ? "<span class='iinfo' style='display:inline-flex;align-items:center;padding:5px 8px;'>" + starsHtml + criteriaHtml + "</span>" : "",
             hasBudget ? "<span class='iinfo'>💰 " + esc(formatMoney(item.budget, item.currency || "TRY")) + "</span>" : ""
@@ -4624,7 +4894,18 @@
       const current = new Date().getFullYear();
       const years = new Set([current]);
       records.forEach(item => {
-        if (item.date) {
+        const visits = getRecordVisits(item);
+        let foundVisitYear = false;
+        visits.forEach(v => {
+          if (v.date) {
+            const t = Date.parse(v.date + "T00:00:00");
+            if (Number.isFinite(t)) {
+              const y = new Date(t).getFullYear();
+              if (y >= 1970) { years.add(y); foundVisitYear = true; }
+            }
+          }
+        });
+        if (!foundVisitYear && item.date) {
           const y = getRecordYear(item);
           if (y >= 1970) years.add(y);
         }
@@ -4633,32 +4914,76 @@
     }
 
     function getSummaryStats(year) {
-      const travelled = records.filter(item => isTravelled(item.status) && item.date);
-      const yearTrips = travelled
-        .filter(item => getRecordYear(item) === year)
-        .sort((a, b) => getRecordTime(a) - getRecordTime(b));
-      const uniqueCities = new Set(yearTrips.map(item => (item.city || "").trim().toLowerCase() + "|" + (item.country || "").trim().toLowerCase()).filter(v => v !== "|"));
-      const uniqueCountries = new Set(yearTrips.map(item => (item.country || "").trim().toLowerCase()).filter(Boolean));
-      const yearKm = Math.round(calculateRouteKm(yearTrips));
+      const recordMap = new Map(records.map(r => [r.id, r]));
+      const yearVisitEntries = [];
+      const uniqueRecordIds = new Set();
+
+      records.filter(item => isTravelled(item.status)).forEach(item => {
+        const visits = getRecordVisits(item);
+        visits.forEach(v => {
+          if (!v.date) return;
+          const t = Date.parse(v.date + "T00:00:00");
+          if (!Number.isFinite(t)) return;
+          if (new Date(t).getFullYear() === year) {
+            yearVisitEntries.push({ record: item, visit: v, time: t });
+            uniqueRecordIds.add(item.id);
+          }
+        });
+      });
+
+      yearVisitEntries.sort((a, b) => a.time - b.time);
+
+      const uniqueCities = new Set(yearVisitEntries.map(e => (e.record.city || "").trim().toLowerCase() + "|" + (e.record.country || "").trim().toLowerCase()).filter(v => v !== "|"));
+      const uniqueCountries = new Set(yearVisitEntries.map(e => (e.record.country || "").trim().toLowerCase()).filter(Boolean));
+
+      // Mesafe hesabı: Her ziyarette nereden gelindiyse gerçek rota mesafesi, yoksa sıralı mesafe
+      let directKm = 0;
+      let hasExplicitRoutes = false;
+      yearVisitEntries.forEach(e => {
+        const { record, visit } = e;
+        if (!Number.isFinite(record.lat) || !Number.isFinite(record.lng)) return;
+        let start = null;
+        if (visit.arrivalFrom === "_home") {
+          start = HOME_COORDS;
+        } else if (visit.arrivalFrom) {
+          const src = recordMap.get(visit.arrivalFrom);
+          if (src && Number.isFinite(src.lat) && Number.isFinite(src.lng)) {
+            start = [src.lat, src.lng];
+          }
+        }
+        if (start) {
+          hasExplicitRoutes = true;
+          directKm += haversineKm(start[0], start[1], record.lat, record.lng);
+        }
+      });
+      const yearKm = Math.round(hasExplicitRoutes ? directKm : calculateRouteKm(yearVisitEntries.map(e => e.record)));
+
       const countryCount = {};
-      yearTrips.forEach(item => {
-        if (!item.country) return;
-        const key = item.country.trim();
+      yearVisitEntries.forEach(e => {
+        if (!e.record.country) return;
+        const key = e.record.country.trim();
         countryCount[key] = (countryCount[key] || 0) + 1;
       });
       const topCountry = Object.entries(countryCount).sort((a, b) => b[1] - a[1])[0];
+
       const budgetMap = {};
-      yearTrips.forEach(item => {
+      let totalDays = 0;
+      uniqueRecordIds.forEach(id => {
+        const item = recordMap.get(id);
+        if (!item) return;
         if (Number(item.budget) > 0) {
           const c = item.currency || "TRY";
           budgetMap[c] = (budgetMap[c] || 0) + Number(item.budget);
         }
+        if (Number(item.tripDays) > 0) {
+          totalDays += Number(item.tripDays);
+        }
       });
-      const totalDays = yearTrips.reduce((sum, item) => sum + (Number(item.tripDays) > 0 ? Number(item.tripDays) : 0), 0);
+
       return {
         yearKm,
-        yearTrips: yearTrips.length,
-        totalTrips: yearTrips.length,
+        yearTrips: yearVisitEntries.length,
+        totalTrips: yearVisitEntries.length,
         uniqueCities: uniqueCities.size,
         uniqueCountries: uniqueCountries.size,
         topCountry: topCountry ? (topCountry[0] + " (" + topCountry[1] + ")") : "",
@@ -5000,7 +5325,7 @@
             </div>
             <div style="font-size:12px; color:#555;">
               <div style="margin-bottom:3px;">📍 ${esc(item.country)}</div>
-              <div style="margin-bottom:3px;">📅 ${item.date ? formatDate(item.date) : 'Tarih yok'}</div>
+              <div style="margin-bottom:3px;">📅 ${item.date ? formatDate(item.date) : 'Tarih yok'}${getRecordVisits(item).length > 1 ? ` · <strong>${getRecordVisits(item).length} ziyaret</strong>` : ''}</div>
               <div style="margin-top:10px; background:rgba(255,193,7,0.1); padding:8px; border-radius:10px; border:1px solid rgba(255,193,7,0.3);">
                 <div style="display:flex; align-items:center; gap:6px;">
                   <div style="font-size:16px;">${getStars(avg5)}</div>
@@ -5730,7 +6055,28 @@
       renderJourneyMap();
     };
 
-    function renderJourneyMap() {
+    let journeyMapCustomRecords = null;
+
+    function getJourneyCurveControlPoint(start, end, pairIdx = 0) {
+      const dLat = end[0] - start[0];
+      const dLng = end[1] - start[1];
+      const dist = Math.hypot(dLat, dLng) || 1;
+      const baseBend = Math.min(Math.max(dist * 0.18, 0.45), 7);
+      const sign = pairIdx % 2 === 0 ? 1 : -1;
+      const mult = 1 + Math.floor(pairIdx / 2) * 0.75;
+      const offset = baseBend * sign * mult;
+      let pLat = dLng >= 0 ? (dLng / dist) : (-dLng / dist);
+      let pLng = dLng >= 0 ? (-dLat / dist) : (dLat / dist);
+      if (Math.abs(dLng) < 0.001) { pLat = 0; pLng = 1; }
+      return [(start[0] + end[0]) / 2 + pLat * offset, (start[1] + end[1]) / 2 + pLng * offset];
+    }
+
+    function renderJourneyMap(customRecords = undefined) {
+      if (Array.isArray(customRecords)) {
+        journeyMapCustomRecords = customRecords;
+      } else if (customRecords === null) {
+        journeyMapCustomRecords = null;
+      }
       const isNew = !els.journeyMap;
       if (isNew) {
         els.journeyMap = L.map('journeyMapContainer', { 
@@ -5762,7 +6108,7 @@
       
       els.journeyMap.scrollWheelZoom.enable();
       els.journeyMap.dragging.enable();
-      renderJourneyMapLines(isNew);
+      renderJourneyMapLines(isNew || Array.isArray(customRecords));
     }
 
     function renderJourneyMapLines(shouldFit = false) {
@@ -5777,74 +6123,114 @@
       const domesticInput = document.getElementById('toggleDomestic');
       const showDomestic = domesticInput ? domesticInput.checked : true;
       const zoom = els.journeyMap.getZoom();
-      const recordMap = new Map(records.map(r => [r.id, r]));
+      const activeRecords = Array.isArray(journeyMapCustomRecords) ? journeyMapCustomRecords : records;
+      const recordMap = new Map(activeRecords.map(r => [r.id, r]));
       const pts = [];
+      const pairRouteCounts = new Map();
+      const modeColors = {
+        flight: '#00e5ff', car: '#ff007f', train: '#7000ff', bus: '#39ff14', ship: '#00e5ff', walking: '#ffffff'
+      };
       
-      records.filter(r => r && isTravelled(r.status)).forEach(target => {
-        if (!activeModes.has(target.transportMode)) return;
-        
-        let start = null;
-        let isDomestic = false;
-        let startCountryCode = null;
-        
-        if (target.arrivalFrom) {
-          if (target.arrivalFrom === "_home") {
-            start = HOME_COORDS;
-            startCountryCode = HOME_COUNTRY_CODE;
-          } else {
-            const source = recordMap.get(target.arrivalFrom);
-            if (source) {
-              start = [source.lat, source.lng];
-              startCountryCode = source.countryCode;
+      activeRecords.filter(r => r && isTravelled(r.status) && Number.isFinite(r.lat) && Number.isFinite(r.lng)).forEach(target => {
+        const visits = getRecordVisits(target);
+        const end = [target.lat, target.lng];
+        let anyVisitShown = false;
+        let maxDotOpacity = 0;
+        let primaryDotColor = '#00e5ff';
+        const tooltipLines = [];
+
+        visits.forEach(visit => {
+          const mode = visit.transportMode || "flight";
+          if (!activeModes.has(mode)) return;
+
+          let start = null;
+          let startLabel = "";
+          let isDomestic = false;
+          let startCountryCode = null;
+
+          if (visit.arrivalFrom) {
+            if (visit.arrivalFrom === "_home") {
+              start = HOME_COORDS;
+              startCountryCode = HOME_COUNTRY_CODE;
+              startLabel = `Evim (${HOME_CITY_NAME})`;
+            } else {
+              const source = recordMap.get(visit.arrivalFrom);
+              if (source && Number.isFinite(source.lat) && Number.isFinite(source.lng)) {
+                start = [source.lat, source.lng];
+                startCountryCode = source.countryCode;
+                startLabel = source.city;
+              }
             }
           }
-        }
 
-        const targetCountry = target.countryCode;
-        if (startCountryCode === HOME_COUNTRY_CODE && targetCountry === HOME_COUNTRY_CODE) {
-          isDomestic = true;
-        }
-
-        if (isDomestic && !showDomestic) return;
-        
-        const end = [target.lat, target.lng];
-        if (start) pts.push(start);
-        pts.push(end);
-
-        let lineOpacity = 0.7;
-        let dotOpacity = 1;
-        if (isDomestic && zoom < 5) {
-          lineOpacity = 0.08;
-          dotOpacity = 0.2;
-        }
-
-        if (start) {
-          const colors = { 
-            car: '#ff007f', train: '#7000ff', bus: '#39ff14', ship: '#00e5ff', walking: '#fff'
-          };
-          const transportColor = target.transportMode === "flight" ? '#00e5ff' : (colors[target.transportMode] || '#6b7a8a');
-
-          if (target.transportMode === "flight") {
-             const curvePath = L.curve(['M', start, 'Q', [ (start[0]+end[0])/2 + 4, (start[1]+end[1])/2 ], end], { 
-               color: transportColor, weight: 2.5, opacity: lineOpacity, fill: false
-             });
-             curvePath.addTo(els.journeyPathLayer);
-          } else {
-             L.polyline([start, end], { 
-               color: transportColor, weight: 2, opacity: lineOpacity 
-             }).addTo(els.journeyPathLayer);
+          const targetCountry = target.countryCode;
+          if (startCountryCode && startCountryCode === HOME_COUNTRY_CODE && targetCountry === HOME_COUNTRY_CODE) {
+            isDomestic = true;
           }
+
+          if (isDomestic && !showDomestic) return;
+
+          anyVisitShown = true;
+          if (start) pts.push(start);
+          pts.push(end);
+
+          let lineOpacity = 0.72;
+          let dotOpacity = 1;
+          if (isDomestic && zoom < 5) {
+            lineOpacity = 0.08;
+            dotOpacity = 0.2;
+          }
+          if (dotOpacity > maxDotOpacity) {
+            maxDotOpacity = dotOpacity;
+            primaryDotColor = modeColors[mode] || '#00e5ff';
+          }
+
+          const dateLabel = visit.date ? ` • ${formatDate(visit.date)}` : "";
+          const routeDesc = startLabel
+            ? `${transportIcon(mode)} ${esc(startLabel)} → ${esc(target.city)}${esc(dateLabel)}`
+            : `${transportIcon(mode)} ${esc(target.city)}${esc(dateLabel)}`;
+          tooltipLines.push(routeDesc);
+
+          if (start) {
+            const transportColor = modeColors[mode] || '#6b7a8a';
+            const aKey = `${start[0].toFixed(3)},${start[1].toFixed(3)}`;
+            const bKey = `${end[0].toFixed(3)},${end[1].toFixed(3)}`;
+            const pairKey = aKey < bKey ? `${aKey}|${bKey}` : `${bKey}|${aKey}`;
+            const pairIdx = pairRouteCounts.get(pairKey) || 0;
+            pairRouteCounts.set(pairKey, pairIdx + 1);
+
+            if (mode === "flight" || pairIdx > 0) {
+              const ctrl = getJourneyCurveControlPoint(start, end, pairIdx);
+              const curvePath = L.curve(['M', start, 'Q', ctrl, end], {
+                color: transportColor, weight: mode === "flight" ? 2.5 : 2, opacity: lineOpacity, fill: false
+              });
+              curvePath.bindTooltip(routeDesc, { sticky: true });
+              curvePath.addTo(els.journeyPathLayer);
+            } else {
+              L.polyline([start, end], {
+                color: transportColor, weight: 2, opacity: lineOpacity
+              }).bindTooltip(routeDesc, { sticky: true }).addTo(els.journeyPathLayer);
+            }
+          }
+        });
+
+        if (anyVisitShown) {
+          const header = visits.length > 1
+            ? `<strong>${esc(target.city)}</strong> (${visits.length} ziyaret)`
+            : `<strong>${esc(target.city)}</strong>`;
+          const tooltipHtml = tooltipLines.length > 1
+            ? `${header}<div style="margin-top:3px;font-size:11px;line-height:1.45;">${tooltipLines.join("<br>")}</div>`
+            : (tooltipLines[0] ? `${header}<div style="margin-top:2px;font-size:11px;">${tooltipLines[0]}</div>` : header);
+
+          L.marker(end, {
+            icon: L.divIcon({
+              className: 'journey-dot-wrap',
+              html: `<div class="journey-dot" style="color: ${primaryDotColor}; opacity: ${maxDotOpacity || 1};"></div>`,
+              iconSize: [20, 20],
+              iconAnchor: [10, 10]
+            })
+          }).addTo(els.journeyPathLayer).bindTooltip(tooltipHtml, { direction: 'top' });
         }
-        
-        const dotColor = (target.transportMode === 'flight' ? '#00e5ff' : ({ car:'#ff007f', train:'#7000ff', bus:'#39ff14', walking:'#ffffff' }[target.transportMode] || '#00e5ff'));
-        L.marker(end, {
-          icon: L.divIcon({
-            className: 'journey-dot-wrap',
-            html: `<div class="journey-dot" style="color: ${dotColor}; opacity: ${dotOpacity};"></div>`,
-            iconSize: [20, 20],
-            iconAnchor: [10, 10]
-          })
-        }).addTo(els.journeyPathLayer).bindTooltip(target.city, { direction: 'top' });
       });
       
       L.marker(HOME_COORDS, {
@@ -5867,7 +6253,7 @@
           els.journeyMapModal.classList.add('open');
           document.body.classList.add('modal-open');
           setTimeout(() => {
-            renderJourneyMap();
+            renderJourneyMap(null);
             if (els.journeyMap) els.journeyMap.invalidateSize();
           }, 400);
         });
