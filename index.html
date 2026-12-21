@@ -5787,65 +5787,260 @@
       ctx.restore();
     }
 
-    function drawReelFlightArc(ctx, progress) {
-      const p0 = { x: 140, y: 1290 };
-      const p1 = { x: 540, y: 920 };
-      const p2 = { x: 940, y: 1180 };
-      const steps = 48;
-      const maxStep = Math.max(1, Math.floor(steps * reelClamp01(progress)));
-
+    function drawReelAirplane(ctx, scale = 1) {
       ctx.save();
-      ctx.strokeStyle = "rgba(0,212,255,0.22)";
-      ctx.lineWidth = 4;
-      ctx.setLineDash([12, 12]);
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
-      ctx.stroke();
+      ctx.scale(scale, scale);
 
-      ctx.setLineDash([]);
-      const grad = ctx.createLinearGradient(p0.x, p0.y, p2.x, p2.y);
-      grad.addColorStop(0, "rgba(97,176,255,0.3)");
-      grad.addColorStop(1, "#00e5ff");
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 6;
+      // Yumusak cyan parlama halesi
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 44);
+      glow.addColorStop(0, "rgba(0,229,255,0.42)");
+      glow.addColorStop(0.55, "rgba(97,176,255,0.16)");
+      glow.addColorStop(1, "rgba(0,229,255,0)");
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      let curX = p0.x, curY = p0.y, prevX = p0.x, prevY = p0.y;
-      for (let i = 0; i <= maxStep; i += 1) {
-        const u = i / steps;
-        const omt = 1 - u;
-        const x = omt * omt * p0.x + 2 * omt * u * p1.x + u * u * p2.x;
-        const y = omt * omt * p0.y + 2 * omt * u * p1.y + u * u * p2.y;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-        prevX = curX; prevY = curY;
-        curX = x; curY = y;
-      }
-      ctx.stroke();
-
-      // Baslangic noktasi
-      ctx.fillStyle = "#61b0ff";
-      ctx.beginPath();
-      ctx.arc(p0.x, p0.y, 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
       ctx.fill();
 
-      // Ucakta parlayan nokta ve yonlu ok/ucak
-      const angle = Math.atan2(curY - prevY, curX - prevX);
-      ctx.translate(curX, curY);
-      ctx.rotate(angle);
-      ctx.fillStyle = "rgba(0,229,255,0.25)";
-      ctx.beginPath();
-      ctx.arc(0, 0, 32, 0, Math.PI * 2);
-      ctx.fill();
-
+      // Ana ucak silueti (+X yonune bakan ticari jet)
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.moveTo(22, 0);
-      ctx.lineTo(-14, -13);
-      ctx.lineTo(-6, 0);
-      ctx.lineTo(-14, 13);
+      // Burun -> sag govde -> sag kanat -> sag kuyruk -> arka -> sol kuyruk -> sol kanat -> burun
+      ctx.moveTo(30, 0);
+      ctx.quadraticCurveTo(24, 4.5, 11, 4.5);
+      ctx.lineTo(-4, 29);
+      ctx.lineTo(-10, 29);
+      ctx.lineTo(-3, 5);
+      ctx.lineTo(-18, 4);
+      ctx.lineTo(-26, 13);
+      ctx.lineTo(-30, 13);
+      ctx.lineTo(-24, 2.5);
+      ctx.lineTo(-28, 0);
+      ctx.lineTo(-24, -2.5);
+      ctx.lineTo(-30, -13);
+      ctx.lineTo(-26, -13);
+      ctx.lineTo(-18, -4);
+      ctx.lineTo(-3, -5);
+      ctx.lineTo(-10, -29);
+      ctx.lineTo(-4, -29);
+      ctx.lineTo(11, -4.5);
+      ctx.quadraticCurveTo(24, -4.5, 30, 0);
       ctx.closePath();
       ctx.fill();
+
+      // Ince kanat/kokpit vurgusu
+      ctx.fillStyle = "rgba(0,212,255,0.55)";
+      ctx.beginPath();
+      ctx.ellipse(16, 0, 5.5, 2.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawReelFlightRoute(ctx, progress, stats, fontSans) {
+      const p = reelClamp01(progress);
+      const boxX = 96, boxY = 850, boxW = 888, boxH = 510;
+
+      ctx.save();
+      // Yari saydam harita/rota sahne karti
+      drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 38, "rgba(6,22,44,0.55)");
+      ctx.strokeStyle = "rgba(97,176,255,0.22)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Karti kirpip arka plana stilize enlem/boylam yaylari ciz
+      ctx.save();
+      ctx.beginPath();
+      const r = 38;
+      ctx.moveTo(boxX + r, boxY);
+      ctx.arcTo(boxX + boxW, boxY, boxX + boxW, boxY + boxH, r);
+      ctx.arcTo(boxX + boxW, boxY + boxH, boxX, boxY + boxH, r);
+      ctx.arcTo(boxX, boxY + boxH, boxX, boxY, r);
+      ctx.arcTo(boxX, boxY, boxX + boxW, boxY, r);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.strokeStyle = "rgba(97,176,255,0.08)";
+      ctx.lineWidth = 1.5;
+      for (let i = 1; i <= 4; i += 1) {
+        const ly = boxY + (boxH / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(boxX, ly);
+        ctx.quadraticCurveTo(boxX + boxW / 2, ly - 24 + i * 8, boxX + boxW, ly);
+        ctx.stroke();
+      }
+      for (let i = 1; i <= 5; i += 1) {
+        const lx = boxX + (boxW / 6) * i;
+        ctx.beginPath();
+        ctx.moveTo(lx, boxY);
+        ctx.quadraticCurveTo(lx + (i - 3) * 18, boxY + boxH / 2, lx, boxY + boxH);
+        ctx.stroke();
+      }
+
+      // Ziyaret edilen ulkelerden coklu durakli ucus rotasi olustur
+      const homeCode = String(HOME_COUNTRY_CODE || "TR").toUpperCase();
+      const destCodes = (stats && Array.isArray(stats.yearCountries) && stats.yearCountries.length)
+        ? stats.yearCountries.slice(0, 3).map(c => c.countryCode || (c.country || "").slice(0, 2).toUpperCase())
+        : (stats && Array.isArray(stats.yearCountryCodes) && stats.yearCountryCodes.length
+          ? stats.yearCountryCodes.slice(0, 3)
+          : ["GO", "FLY"]);
+
+      const uniqueRouteLabels = [homeCode];
+      destCodes.forEach(code => {
+        if (code && uniqueRouteLabels[uniqueRouteLabels.length - 1] !== code) {
+          uniqueRouteLabels.push(code);
+        }
+      });
+      if (uniqueRouteLabels.length < 2) uniqueRouteLabels.push(destCodes[0] || "GO");
+
+      const presets = {
+        2: [
+          { x: 200, y: 1215 },
+          { x: 880, y: 1020 }
+        ],
+        3: [
+          { x: 185, y: 1235 },
+          { x: 545, y: 1005 },
+          { x: 895, y: 1155 }
+        ],
+        4: [
+          { x: 170, y: 1235 },
+          { x: 420, y: 995 },
+          { x: 675, y: 1200 },
+          { x: 910, y: 985 }
+        ]
+      };
+      const nodeCount = Math.min(4, Math.max(2, uniqueRouteLabels.length));
+      const nodes = presets[nodeCount].map((pt, idx) => ({
+        x: pt.x,
+        y: pt.y,
+        label: uniqueRouteLabels[idx] || ""
+      }));
+
+      // Her iki dugum arasindaki kavisli kontrol noktasi
+      const segments = [];
+      for (let i = 0; i < nodes.length - 1; i += 1) {
+        const a = nodes[i], b = nodes[i + 1];
+        const mx = (a.x + b.x) / 2;
+        const my = Math.min(a.y, b.y) - (nodeCount === 2 ? 175 : 120);
+        segments.push({ a, b, ctrl: { x: mx, y: my } });
+      }
+
+      // 1. Arka planda tum kesikli rota izi
+      ctx.strokeStyle = "rgba(0,212,255,0.22)";
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([12, 12]);
+      ctx.beginPath();
+      segments.forEach((seg, idx) => {
+        if (idx === 0) ctx.moveTo(seg.a.x, seg.a.y);
+        ctx.quadraticCurveTo(seg.ctrl.x, seg.ctrl.y, seg.b.x, seg.b.y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2. Ucak ilerledikce parlayarak cizilen aktif rota ve iz
+      const totalSegs = segments.length;
+      const samplesPerSeg = 36;
+      const totalSamples = totalSegs * samplesPerSeg;
+      const maxSample = Math.max(1, Math.floor(totalSamples * p));
+      const trailPoints = [];
+
+      for (let s = 0; s <= maxSample; s += 1) {
+        const segIdx = Math.min(totalSegs - 1, Math.floor(s / samplesPerSeg));
+        const localU = (s - segIdx * samplesPerSeg) / samplesPerSeg;
+        const seg = segments[segIdx];
+        const omt = 1 - localU;
+        const x = omt * omt * seg.a.x + 2 * omt * localU * seg.ctrl.x + localU * localU * seg.b.x;
+        const y = omt * omt * seg.a.y + 2 * omt * localU * seg.ctrl.y + localU * localU * seg.b.y;
+        trailPoints.push({ x, y });
+      }
+
+      if (trailPoints.length > 1) {
+        // Yumusak alt parlama cizgisi
+        ctx.strokeStyle = "rgba(0,229,255,0.22)";
+        ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        trailPoints.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        // Parlak ana rota cizgisi
+        const routeGrad = ctx.createLinearGradient(nodes[0].x, nodes[0].y, nodes[nodes.length - 1].x, nodes[nodes.length - 1].y);
+        routeGrad.addColorStop(0, "#61b0ff");
+        routeGrad.addColorStop(0.65, "#00e5ff");
+        routeGrad.addColorStop(1, "#ffffff");
+        ctx.strokeStyle = routeGrad;
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        trailPoints.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+      }
+
+      // 3. Durak noktalari + ucus ulastiginda acilan nabiz halkasi ve ulke kodu etiketi
+      nodes.forEach((node, idx) => {
+        const reachT = idx / totalSegs;
+        const reached = p >= reachT - 0.01;
+        const sinceReach = reelClamp01((p - reachT) / 0.25);
+
+        if (reached && sinceReach > 0 && sinceReach < 1) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(0,229,255,${((1 - sinceReach) * 0.65).toFixed(3)})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 14 + sinceReach * 38, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = reached ? "#00e5ff" : "rgba(150,195,240,0.35)";
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, reached ? 11 : 7, 0, Math.PI * 2);
+        ctx.fill();
+        if (reached) {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ulke kodu kapsulu
+        if (node.label) {
+          const badgeA = reached ? (0.45 + 0.55 * reelEaseOutCubic(sinceReach)) : 0.35;
+          ctx.save();
+          ctx.globalAlpha *= badgeA;
+          const bw = 68, bh = 34;
+          const bx = node.x - bw / 2;
+          const by = node.y + 20;
+          drawRoundedRect(ctx, bx, by, bw, bh, 17, reached ? "rgba(0,212,255,0.20)" : "rgba(255,255,255,0.06)");
+          ctx.strokeStyle = reached ? "rgba(0,229,255,0.65)" : "rgba(255,255,255,0.16)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillStyle = reached ? "#ffffff" : "rgba(255,255,255,0.55)";
+          ctx.font = "800 18px " + (fontSans || "sans-serif");
+          ctx.fillText(node.label, node.x, by + 23);
+          ctx.restore();
+        }
+      });
+
+      // 4. Rota uzerinde yonlu ucan ticari jet ikonu
+      const lastPt = trailPoints[trailPoints.length - 1] || nodes[0];
+      const prevPt = trailPoints[Math.max(0, trailPoints.length - 3)] || nodes[0];
+      const angle = (lastPt.x === prevPt.x && lastPt.y === prevPt.y)
+        ? -0.35
+        : Math.atan2(lastPt.y - prevPt.y, lastPt.x - prevPt.x);
+
+      ctx.save();
+      ctx.translate(lastPt.x, lastPt.y);
+      ctx.rotate(angle);
+      drawReelAirplane(ctx, 1.15);
+      ctx.restore();
+
+      ctx.restore(); // clip sonu
       ctx.restore();
     }
 
@@ -5874,69 +6069,77 @@
         // Arka planda buyuk yil filigrani
         const yearScale = 0.78 + 0.22 * reelEaseOutBack(s1.local / 0.45);
         ctx.save();
-        ctx.translate(540, 590);
+        ctx.translate(540, 480);
         ctx.scale(yearScale, yearScale);
         ctx.textAlign = "center";
-        ctx.font = "800 250px " + fontSans;
-        ctx.fillStyle = "rgba(97,176,255,0.12)";
+        ctx.font = "800 240px " + fontSans;
+        ctx.fillStyle = "rgba(97,176,255,0.11)";
         ctx.fillText(String(selectedYear), 0, 75);
         ctx.restore();
 
-        // Donen radar halkalari
+        // Donen cift radar halkalari
         ctx.save();
-        ctx.translate(540, 620);
-        ctx.rotate(s1.local * 1.4);
+        ctx.translate(540, 500);
+        ctx.rotate(s1.local * 1.3);
         ctx.strokeStyle = "rgba(0,229,255,0.18)";
-        ctx.lineWidth = 3;
-        ctx.setLineDash([28, 22]);
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([24, 20]);
         ctx.beginPath();
-        ctx.arc(0, 0, 260, 0, Math.PI * 2);
+        ctx.arc(0, 0, 235, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.rotate(-s1.local * 2.1);
+        ctx.strokeStyle = "rgba(124,92,255,0.18)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([14, 26]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 278, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.restore();
 
         // Ust rozet
-        const pillP = reelEaseOutCubic(s1.local / 0.3);
-        const pillY = 470 + (1 - pillP) * 40;
-        drawRoundedRect(ctx, 320, pillY, 440, 64, 32, "rgba(0,212,255,0.14)");
+        const pillP = reelEaseOutCubic(s1.local / 0.28);
+        const pillY = 340 + (1 - pillP) * 36;
+        drawRoundedRect(ctx, 320, pillY, 440, 62, 31, "rgba(0,212,255,0.14)");
         ctx.strokeStyle = "rgba(0,212,255,0.42)";
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.fillStyle = "#8ceeff";
-        ctx.font = "700 26px " + fontSans;
+        ctx.font = "700 25px " + fontSans;
         ctx.textAlign = "center";
-        ctx.fillText("PASSPORT • " + selectedYear, 540, pillY + 41);
+        ctx.fillText("PASSPORT • " + selectedYear, 540, pillY + 40);
 
         // Ana baslik
-        const titleP = reelEaseOutCubic((s1.local - 0.1) / 0.35);
-        const titleY = 670 + (1 - titleP) * 60;
+        const titleP = reelEaseOutCubic((s1.local - 0.08) / 0.32);
+        const titleY = 532 + (1 - titleP) * 56;
         ctx.globalAlpha = s1.alpha * titleP;
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 94px " + fontSans;
         ctx.fillText("Travel Reels", 540, titleY);
 
-        const subP = reelEaseOutCubic((s1.local - 0.22) / 0.32);
+        const subP = reelEaseOutCubic((s1.local - 0.18) / 0.3);
         ctx.globalAlpha = s1.alpha * subP;
         ctx.fillStyle = primaryColor;
-        ctx.font = "700 38px " + fontSans;
-        ctx.fillText("YILLIK KEŞİF SERÜVENİ", 540, titleY + 72);
+        ctx.font = "700 36px " + fontSans;
+        ctx.fillText("YILLIK KEŞİF SERÜVENİ", 540, titleY + 68);
 
-        // Ucus kavisi animasyonu
-        ctx.globalAlpha = s1.alpha;
-        drawReelFlightArc(ctx, (s1.local - 0.12) / 0.72);
+        // Coklu durakli ucus rotasi ve ucak animasyonu
+        const routeP = reelEaseOutCubic((s1.local - 0.08) / 0.78);
+        ctx.globalAlpha = s1.alpha * reelClamp01(s1.local / 0.18);
+        drawReelFlightRoute(ctx, routeP, stats, fontSans);
 
         // Alt ozet pili
-        const footP = reelEaseOutCubic((s1.local - 0.38) / 0.3);
+        const footP = reelEaseOutCubic((s1.local - 0.36) / 0.3);
         ctx.globalAlpha = s1.alpha * footP;
-        const footY = 1430 + (1 - footP) * 36;
-        drawRoundedRect(ctx, 240, footY, 600, 84, 42, "rgba(255,255,255,0.08)");
+        const footY = 1438 + (1 - footP) * 36;
+        drawRoundedRect(ctx, 220, footY, 640, 84, 42, "rgba(255,255,255,0.08)");
         ctx.strokeStyle = "rgba(255,255,255,0.18)";
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.fillStyle = "#ffffff";
         ctx.font = "700 32px " + fontSans;
         ctx.fillText(
-          `✈️ ${formatInteger(stats.yearTrips)} durak · ${formatInteger(stats.uniqueCountries)} ülke`,
+          `✈️ ${formatInteger(stats.uniqueCountries)} ülke · ${formatInteger(stats.yearTrips)} durak`,
           540,
           footY + 53
         );
@@ -6051,33 +6254,51 @@
         ctx.fillText("Keşfedilen Rotalar", 96, 332 + (1 - headP) * 40);
 
         const countries = Array.isArray(stats.yearCountries) ? stats.yearCountries : [];
-        const maxShown = preloadedImgs && preloadedImgs.length ? 4 : 6;
+        const maxShown = preloadedImgs && preloadedImgs.length ? 5 : 7;
         const shownCountries = countries.slice(0, maxShown);
         const extraCount = Math.max(0, countries.length - shownCountries.length);
 
-        const listTop = 410;
-        const rowH = 142;
+        const listTop = 408;
+        const cardH = 92;
+        const rowH = 114;
         const lineX = 148;
 
-        // Dikey rota cizgisi animasyonu
+        // Dikey rota cizgisi + rota boyunca suzulen mini ucak animasyonu
         if (shownCountries.length > 1) {
-          const lineProgress = reelEaseOutCubic((s3.local - 0.08) / 0.52);
+          const lineProgress = reelEaseOutCubic((s3.local - 0.06) / 0.56);
           const fullH = (shownCountries.length - 1) * rowH;
+          const activeH = fullH * lineProgress;
+          const startY = listTop + cardH / 2;
           ctx.save();
-          ctx.strokeStyle = "rgba(0,229,255,0.45)";
+          ctx.strokeStyle = "rgba(0,229,255,0.22)";
           ctx.lineWidth = 4;
           ctx.setLineDash([10, 10]);
           ctx.beginPath();
-          ctx.moveTo(lineX, listTop + 44);
-          ctx.lineTo(lineX, listTop + 44 + fullH * lineProgress);
+          ctx.moveTo(lineX, startY);
+          ctx.lineTo(lineX, startY + fullH);
           ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.strokeStyle = "#00e5ff";
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(lineX, startY);
+          ctx.lineTo(lineX, startY + activeH);
+          ctx.stroke();
+
+          if (lineProgress > 0.02 && lineProgress < 0.99) {
+            ctx.translate(lineX, startY + activeH);
+            ctx.rotate(Math.PI / 2);
+            drawReelAirplane(ctx, 0.52);
+          }
           ctx.restore();
         }
 
         shownCountries.forEach((cItem, idx) => {
-          const rp = reelEaseOutCubic((s3.local - 0.06 - idx * 0.08) / 0.24);
+          const rp = reelEaseOutCubic((s3.local - 0.05 - idx * 0.07) / 0.22);
           if (rp <= 0.01) return;
           const ry = listTop + idx * rowH;
+          const cy = ry + cardH / 2;
           const slideX = (1 - rp) * 60;
 
           ctx.save();
@@ -6086,36 +6307,42 @@
           // Rota noktasi
           ctx.fillStyle = "#00e5ff";
           ctx.beginPath();
-          ctx.arc(lineX, ry + 44, 13, 0, Math.PI * 2);
+          ctx.arc(lineX, cy, 12, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = "#081b33";
-          ctx.lineWidth = 4;
-          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(lineX, cy, 5, 0, Math.PI * 2);
+          ctx.fill();
 
-          // Ulke karti
-          drawRoundedRect(ctx, 192 + slideX, ry, 792, 112, 26, "rgba(255,255,255,0.065)");
-          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          // Sadece ulke adini gosteren temiz kart
+          drawRoundedRect(ctx, 192 + slideX, ry, 792, cardH, 24, "rgba(255,255,255,0.068)");
+          ctx.strokeStyle = "rgba(255,255,255,0.13)";
           ctx.lineWidth = 2;
           ctx.stroke();
 
+          // Ulke kodu rozeti
+          const codeLabel = cItem.countryCode && cItem.countryCode.length === 2 ? cItem.countryCode : "🌍";
+          drawRoundedRect(ctx, 214 + slideX, ry + 20, 62, 52, 16, "rgba(0,212,255,0.14)");
+          ctx.strokeStyle = "rgba(0,212,255,0.38)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#8ceeff";
+          ctx.font = "800 22px " + fontSans;
+          ctx.fillText(codeLabel, 245 + slideX, cy + 8);
+
+          // Sadece ulke ismi (sehir yok)
+          ctx.textAlign = "left";
           ctx.fillStyle = "#ffffff";
           ctx.font = "800 36px " + fontSans;
-          const countryTitle = fitCanvasLineWithEllipsis(ctx, cItem.country, 490);
-          ctx.fillText(countryTitle, 228 + slideX, ry + 50);
-
-          ctx.fillStyle = "rgba(255,255,255,0.65)";
-          ctx.font = "600 24px " + fontSans;
-          const subParts = [];
-          if (cItem.cityCount > 0) subParts.push(`${cItem.cityCount} şehir`);
-          if (cItem.citiesPreview) subParts.push(cItem.citiesPreview);
-          const subLabel = fitCanvasLineWithEllipsis(ctx, subParts.join(" · ") || `${cItem.visitCount} ziyaret`, 490);
-          ctx.fillText(subLabel, 228 + slideX, ry + 88);
+          const countryTitle = fitCanvasLineWithEllipsis(ctx, cItem.country, 460);
+          ctx.fillText(countryTitle, 298 + slideX, cy + 12);
 
           if (cItem.date) {
             ctx.textAlign = "right";
             ctx.fillStyle = primaryColor;
-            ctx.font = "700 24px " + fontSans;
-            ctx.fillText(formatDate(cItem.date), 952 + slideX, ry + 64);
+            ctx.font = "700 23px " + fontSans;
+            ctx.fillText(formatDate(cItem.date), 952 + slideX, cy + 8);
             ctx.textAlign = "left";
           }
           ctx.restore();
@@ -6125,7 +6352,7 @@
           const ep = reelEaseOutCubic((s3.local - 0.55) / 0.22);
           ctx.save();
           ctx.globalAlpha = s3.alpha * ep;
-          const ey = listTop + shownCountries.length * rowH + 10;
+          const ey = listTop + shownCountries.length * rowH + 8;
           drawRoundedRect(ctx, 192, ey, 320, 56, 28, "rgba(97,176,255,0.16)");
           ctx.fillStyle = "#9ecbff";
           ctx.font = "700 26px " + fontSans;
