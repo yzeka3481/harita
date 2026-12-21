@@ -5351,6 +5351,12 @@
       const budgetMap = {};
       let totalDays = 0;
       const yearPhotos = [];
+      const recordVisitsInYear = new Map();
+      yearVisitEntries.forEach(e => {
+        const id = e.record.id;
+        recordVisitsInYear.set(id, (recordVisitsInYear.get(id) || 0) + 1);
+      });
+
       uniqueRecordIds.forEach(id => {
         const item = recordMap.get(id);
         if (!item) return;
@@ -5358,9 +5364,10 @@
           const c = item.currency || "TRY";
           budgetMap[c] = (budgetMap[c] || 0) + Number(item.budget);
         }
-        if (Number(item.tripDays) > 0) {
-          totalDays += Number(item.tripDays);
-        }
+        const visitsCount = recordVisitsInYear.get(id) || 1;
+        const rawDays = Number(item.tripDays);
+        // Sure girilmisse onu (en az ziyaret sayisi kadar), girilmemis/gunubirlikse ziyaret basina 1 gun say
+        totalDays += rawDays > 0 ? Math.max(Math.round(rawDays), visitsCount) : visitsCount;
         // Yalnizca CORS-guvenli yerel data:image/ fotograflarini topla
         if (yearPhotos.length < 3 && Array.isArray(item.photos)) {
           const safeDataPhoto = item.photos.find(p => typeof p === "string" && p.startsWith("data:image/"));
@@ -5368,21 +5375,54 @@
         }
       });
 
-      // Kronolojik benzersiz durak listesi (Reels rota sahnesi icin)
+      // Kronolojik benzersiz durak listesi
       const seenStops = new Set();
       const yearStops = [];
+      // Kronolojik benzersiz ulke listesi (Reels rota sahnesi icin)
+      const countryRouteMap = new Map();
       yearVisitEntries.forEach(e => {
         const city = (e.record.city || "").trim();
         const country = (e.record.country || "").trim();
-        const stopKey = city.toLowerCase() + "|" + country.toLowerCase();
-        if (!city || seenStops.has(stopKey)) return;
-        seenStops.add(stopKey);
-        yearStops.push({
-          city,
-          country,
-          countryCode: (e.record.countryCode || "").trim().toUpperCase(),
-          date: (e.visit && e.visit.date) || e.record.date || ""
-        });
+        const code = (e.record.countryCode || "").trim().toUpperCase();
+        const visitDate = (e.visit && e.visit.date) || e.record.date || "";
+
+        if (city) {
+          const stopKey = city.toLowerCase() + "|" + country.toLowerCase();
+          if (!seenStops.has(stopKey)) {
+            seenStops.add(stopKey);
+            yearStops.push({ city, country, countryCode: code, date: visitDate });
+          }
+        }
+
+        if (country) {
+          const cKey = country.toLocaleLowerCase("tr-TR");
+          if (!countryRouteMap.has(cKey)) {
+            countryRouteMap.set(cKey, {
+              country,
+              countryCode: code,
+              cities: new Set(),
+              visitCount: 0,
+              date: visitDate
+            });
+          }
+          const cEntry = countryRouteMap.get(cKey);
+          if (city) cEntry.cities.add(city);
+          cEntry.visitCount += 1;
+          if (!cEntry.date && visitDate) cEntry.date = visitDate;
+        }
+      });
+
+      const yearCountries = [...countryRouteMap.values()].map(c => {
+        const cityArr = [...c.cities];
+        const preview = cityArr.slice(0, 3).join(", ") + (cityArr.length > 3 ? ` +${cityArr.length - 3}` : "");
+        return {
+          country: c.country,
+          countryCode: c.countryCode,
+          cityCount: cityArr.length,
+          citiesPreview: preview,
+          visitCount: c.visitCount,
+          date: c.date
+        };
       });
 
       return {
@@ -5396,6 +5436,7 @@
         topCountryCount: topCountryEntry ? topCountryEntry.count : 0,
         yearCountryCodes,
         yearStops,
+        yearCountries,
         yearPhotos,
         budgetMap,
         totalDays
@@ -5993,7 +6034,7 @@
         ctx.restore();
       }
 
-      // SAHNE 3: Kesfedilen Rotalar ve Ziyaret Edilen Sehirler (0.50 - 0.785)
+      // SAHNE 3: Kesfedilen Rotalar ve Ziyaret Edilen Ulkeler (0.50 - 0.785)
       const s3 = reelSceneWindow(t, 0.50, 0.785, 0.04, 0.04);
       if (s3.active) {
         ctx.save();
@@ -6009,19 +6050,19 @@
         ctx.font = "800 66px " + fontSans;
         ctx.fillText("Keşfedilen Rotalar", 96, 332 + (1 - headP) * 40);
 
-        const stops = Array.isArray(stats.yearStops) ? stats.yearStops : [];
+        const countries = Array.isArray(stats.yearCountries) ? stats.yearCountries : [];
         const maxShown = preloadedImgs && preloadedImgs.length ? 4 : 6;
-        const shownStops = stops.slice(0, maxShown);
-        const extraCount = Math.max(0, stops.length - shownStops.length);
+        const shownCountries = countries.slice(0, maxShown);
+        const extraCount = Math.max(0, countries.length - shownCountries.length);
 
         const listTop = 410;
         const rowH = 142;
         const lineX = 148;
 
         // Dikey rota cizgisi animasyonu
-        if (shownStops.length > 1) {
+        if (shownCountries.length > 1) {
           const lineProgress = reelEaseOutCubic((s3.local - 0.08) / 0.52);
-          const fullH = (shownStops.length - 1) * rowH;
+          const fullH = (shownCountries.length - 1) * rowH;
           ctx.save();
           ctx.strokeStyle = "rgba(0,229,255,0.45)";
           ctx.lineWidth = 4;
@@ -6033,7 +6074,7 @@
           ctx.restore();
         }
 
-        shownStops.forEach((stop, idx) => {
+        shownCountries.forEach((cItem, idx) => {
           const rp = reelEaseOutCubic((s3.local - 0.06 - idx * 0.08) / 0.24);
           if (rp <= 0.01) return;
           const ry = listTop + idx * rowH;
@@ -6051,7 +6092,7 @@
           ctx.lineWidth = 4;
           ctx.stroke();
 
-          // Durak karti
+          // Ulke karti
           drawRoundedRect(ctx, 192 + slideX, ry, 792, 112, 26, "rgba(255,255,255,0.065)");
           ctx.strokeStyle = "rgba(255,255,255,0.12)";
           ctx.lineWidth = 2;
@@ -6059,19 +6100,22 @@
 
           ctx.fillStyle = "#ffffff";
           ctx.font = "800 36px " + fontSans;
-          const cityLabel = fitCanvasLineWithEllipsis(ctx, stop.city, 480);
-          ctx.fillText(cityLabel, 228 + slideX, ry + 50);
+          const countryTitle = fitCanvasLineWithEllipsis(ctx, cItem.country, 490);
+          ctx.fillText(countryTitle, 228 + slideX, ry + 50);
 
           ctx.fillStyle = "rgba(255,255,255,0.65)";
-          ctx.font = "600 25px " + fontSans;
-          const countryLabel = fitCanvasLineWithEllipsis(ctx, stop.country || "-", 480);
-          ctx.fillText(countryLabel, 228 + slideX, ry + 88);
+          ctx.font = "600 24px " + fontSans;
+          const subParts = [];
+          if (cItem.cityCount > 0) subParts.push(`${cItem.cityCount} şehir`);
+          if (cItem.citiesPreview) subParts.push(cItem.citiesPreview);
+          const subLabel = fitCanvasLineWithEllipsis(ctx, subParts.join(" · ") || `${cItem.visitCount} ziyaret`, 490);
+          ctx.fillText(subLabel, 228 + slideX, ry + 88);
 
-          if (stop.date) {
+          if (cItem.date) {
             ctx.textAlign = "right";
             ctx.fillStyle = primaryColor;
             ctx.font = "700 24px " + fontSans;
-            ctx.fillText(formatDate(stop.date), 952 + slideX, ry + 64);
+            ctx.fillText(formatDate(cItem.date), 952 + slideX, ry + 64);
             ctx.textAlign = "left";
           }
           ctx.restore();
@@ -6081,11 +6125,11 @@
           const ep = reelEaseOutCubic((s3.local - 0.55) / 0.22);
           ctx.save();
           ctx.globalAlpha = s3.alpha * ep;
-          const ey = listTop + shownStops.length * rowH + 10;
+          const ey = listTop + shownCountries.length * rowH + 10;
           drawRoundedRect(ctx, 192, ey, 320, 56, 28, "rgba(97,176,255,0.16)");
           ctx.fillStyle = "#9ecbff";
           ctx.font = "700 26px " + fontSans;
-          ctx.fillText(`+${extraCount} şehir daha`, 228, ey + 37);
+          ctx.fillText(`+${extraCount} ülke daha`, 228, ey + 37);
           ctx.restore();
         }
 
