@@ -219,10 +219,21 @@
     .search-bar-wrap input:focus{background:rgba(255,255,255,0.08); border-color:var(--primary); box-shadow:0 0 15px rgba(97,176,255,0.15)}
     .search-icon{position:absolute; left:16px; top:50%; transform:translateY(-50%); color:rgba(255,255,255,0.3); pointer-events:none}
     
-    .filter-chips-scroll{display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin:0 -14px; padding-left:14px; scrollbar-width:none}
+    .filter-chips-scroll{display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin:0 -14px; padding-left:14px; padding-right:14px; scrollbar-width:none}
     .filter-chips-scroll::-webkit-scrollbar{display:none}
     .f-chip{flex-shrink:0; padding:8px 16px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:rgba(255,255,255,0.6); font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s}
     .f-chip.active{background:var(--primary); color:#0a1e36; border-color:var(--primary); box-shadow:0 4px 12px rgba(97,176,255,0.3)}
+    .f-chip.year-chip{padding:6px 13px; font-size:11px; border-radius:999px}
+    .records-filter-summary{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 2px 12px; padding:8px 12px; border-radius:12px; background:rgba(97,176,255,0.1); border:1px solid rgba(97,176,255,0.22); font-size:12px; color:#d8ecff; font-weight:600}
+    .records-filter-clear{border:none; background:rgba(255,255,255,0.1); color:#fff; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer}
+    .timeline-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px}
+    .timeline-head h2{margin:0; font-size:16px; color:#fff; font-weight:600}
+    .timeline-scope{display:inline-flex; padding:3px; border-radius:999px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); gap:2px}
+    .timeline-scope-btn{border:none; background:transparent; color:rgba(255,255,255,0.65); font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer; transition:all 0.2s; white-space:nowrap}
+    .timeline-scope-btn.active{background:var(--primary); color:#09223c}
+    .map-year-filter{position:absolute; top:calc(14px + env(safe-area-inset-top)); right:14px; z-index:1100; display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:rgba(10,25,47,0.82); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.2); box-shadow:0 8px 24px rgba(0,0,0,0.35)}
+    .map-year-filter select{width:auto; min-width:96px; height:auto; padding:5px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.22); background:rgba(18,45,78,0.85); color:#eef7ff; font-size:12px; font-weight:700; cursor:pointer}
+    .map-year-count{font-size:11px; font-weight:700; color:#9ecbff; white-space:nowrap; padding-right:2px}
     
     .sort-pills{display:flex; gap:6px; margin-top:8px}
     .sort-pill{font-size:10px; font-weight:800; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.5px; padding:4px 8px; border-radius:8px; cursor:pointer}
@@ -911,7 +922,11 @@
     </section>
 
     <section id="mapScreen" class="screen map-screen">
-      <div id="exploreMapWrap">
+      <div id="exploreMapWrap" style="position:relative;">
+        <div id="exploreYearFilterWrap" class="map-year-filter">
+          <select id="exploreYearSelect" aria-label="Harita yıl filtresi"></select>
+          <span id="exploreYearCount" class="map-year-count">0 ülke</span>
+        </div>
         <div id="exploreMap"></div>
       </div>
     </section>
@@ -926,7 +941,7 @@
           <span class="search-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </span>
-          <input id="recordsSearchInput" type="text" placeholder="Şehir veya ülke ara...">
+          <input id="recordsSearchInput" type="text" placeholder="Şehir, ülke veya yıl ara...">
         </div>
 
         <div id="statusFilterChips" class="filter-chips-scroll">
@@ -935,6 +950,8 @@
           <div class="f-chip" data-status="planned">Planlandı</div>
           <div class="f-chip" data-status="again">Tekrar</div>
         </div>
+
+        <div id="yearFilterChips" class="filter-chips-scroll" aria-label="Yıl filtresi"></div>
 
         <div id="sortPills" class="sort-pills">
           <div class="sort-pill active" data-sort="newest">En Yeni</div>
@@ -945,9 +962,11 @@
         
         <!-- Hidden inputs to keep existing logic working -->
         <input type="hidden" id="recordsStatusFilterInput" value="">
+        <input type="hidden" id="recordsYearFilterInput" value="">
         <input type="hidden" id="recordsSortInput" value="newest">
       </div>
 
+      <div id="recordsFilterSummary" class="records-filter-summary" hidden></div>
       <div id="recordsList" class="list" style="padding-top:4px;"></div>
     </section>
 
@@ -1138,7 +1157,13 @@
       </article>
 
       <article class="timeline-section">
-        <h2 style="font-size:16px; margin-bottom:12px; color:#fff; font-weight:600;">Seyahat Koleksiyonu</h2>
+        <div class="timeline-head">
+          <h2>Seyahat Koleksiyonu</h2>
+          <div id="timelineScopeToggle" class="timeline-scope" role="group" aria-label="Koleksiyon yıl filtresi">
+            <button type="button" class="timeline-scope-btn active" data-scope="year" id="timelineScopeYearBtn">Bu Yıl</button>
+            <button type="button" class="timeline-scope-btn" data-scope="all" id="timelineScopeAllBtn">Tümü</button>
+          </div>
+        </div>
         <div id="timelineContainer" class="timeline-container-root"></div>
       </article>
 
@@ -1497,6 +1522,15 @@
       recordsSearchInput: document.getElementById("recordsSearchInput"),
       recordsSortInput: document.getElementById("recordsSortInput"),
       recordsStatusFilterInput: document.getElementById("recordsStatusFilterInput"),
+      recordsYearFilterInput: document.getElementById("recordsYearFilterInput"),
+      yearFilterChips: document.getElementById("yearFilterChips"),
+      recordsFilterSummary: document.getElementById("recordsFilterSummary"),
+      exploreYearFilterWrap: document.getElementById("exploreYearFilterWrap"),
+      exploreYearSelect: document.getElementById("exploreYearSelect"),
+      exploreYearCount: document.getElementById("exploreYearCount"),
+      timelineScopeToggle: document.getElementById("timelineScopeToggle"),
+      timelineScopeYearBtn: document.getElementById("timelineScopeYearBtn"),
+      timelineScopeAllBtn: document.getElementById("timelineScopeAllBtn"),
       summaryIntro: document.getElementById("summaryIntro"),
       summaryYearSelect: document.getElementById("summaryYearSelect"),
       sumYearKmLabel: document.getElementById("sumYearKmLabel"),
@@ -1787,6 +1821,10 @@
       }).addTo(exploreMap);
 
       exploreMarkerLayer = L.layerGroup().addTo(exploreMap);
+      if (els.exploreYearFilterWrap && window.L && L.DomEvent) {
+        L.DomEvent.disableClickPropagation(els.exploreYearFilterWrap);
+        L.DomEvent.disableScrollPropagation(els.exploreYearFilterWrap);
+      }
       enforceVerticalBounds();
 
       countryMap = L.map("countryMap", {
@@ -1908,6 +1946,39 @@
           renderRecords();
         });
       });
+
+      if (els.yearFilterChips) {
+        els.yearFilterChips.addEventListener("click", e => {
+          const chip = e.target.closest(".f-chip[data-year]");
+          if (!chip) return;
+          if (els.recordsYearFilterInput) els.recordsYearFilterInput.value = chip.dataset.year || "";
+          renderRecords();
+        });
+      }
+
+      if (els.recordsFilterSummary) {
+        els.recordsFilterSummary.addEventListener("click", e => {
+          if (!e.target.closest("[data-clear-record-filters]")) return;
+          resetRecordFilters();
+          renderRecords();
+        });
+      }
+
+      if (els.timelineScopeToggle) {
+        els.timelineScopeToggle.addEventListener("click", e => {
+          const btn = e.target.closest("button[data-scope]");
+          if (!btn) return;
+          timelineScope = btn.dataset.scope === "all" ? "all" : "year";
+          renderTimeline();
+        });
+      }
+
+      if (els.exploreYearSelect) {
+        els.exploreYearSelect.addEventListener("change", () => {
+          renderWorldLayers();
+          renderExplorePins(true);
+        });
+      }
 
       const sortPills = document.querySelectorAll("#sortPills .sort-pill");
       sortPills.forEach(pill => {
@@ -2834,9 +2905,11 @@
 
     function renderWorldLayers() {
       if (!worldGeoJson) return;
-      const visitedCodes = getVisitedCodesUpper();
-      const visitedNames = getVisitedCountryNamesLower();
-      const visitedPoints = getVisitedPoints();
+      ensureExploreYearOptions();
+      const exploreFiltered = getExploreFilteredRecords();
+      const visitedCodes = getVisitedCodesUpper(exploreFiltered);
+      const visitedNames = getVisitedCountryNamesLower(exploreFiltered);
+      const visitedPoints = getVisitedPoints(exploreFiltered);
 
       if (exploreWorldLayer) exploreMap.removeLayer(exploreWorldLayer);
       exploreWorldLayer = L.geoJSON(worldGeoJson, {
@@ -2926,6 +2999,7 @@
         } else if (name === "summary") {
           renderSummaryDashboard();
         } else if (name === "map") {
+          renderWorldLayers();
           renderExplorePins();
         }
       }, 90);
@@ -3840,26 +3914,139 @@
       return "user_" + currentUser.uid + "_records";
     }
 
+    let timelineScope = "year";
+
+    function getRecordVisitYears(item) {
+      const years = new Set();
+      if (!item) return [];
+      const visits = getRecordVisits(item);
+      visits.forEach(v => {
+        if (v.date) {
+          const t = Date.parse(v.date + "T00:00:00");
+          if (Number.isFinite(t)) {
+            const y = new Date(t).getFullYear();
+            if (y >= 1970) years.add(y);
+          }
+        }
+      });
+      if (!years.size && item.date) {
+        const t = Date.parse(item.date + "T00:00:00");
+        if (Number.isFinite(t)) {
+          const y = new Date(t).getFullYear();
+          if (y >= 1970) years.add(y);
+        }
+      }
+      return [...years].sort((a, b) => b - a);
+    }
+
+    function recordMatchesYear(item, year) {
+      if (year === "" || year == null) return true;
+      const target = Number(year);
+      if (!Number.isFinite(target)) return true;
+      return getRecordVisitYears(item).includes(target);
+    }
+
+    function getRecordLatestTimeForYear(item, year) {
+      if (!item) return 0;
+      const target = year ? Number(year) : 0;
+      if (!target || !Number.isFinite(target)) return getRecordTime(item);
+      let best = 0;
+      getRecordVisits(item).forEach(v => {
+        if (!v.date) return;
+        const t = Date.parse(v.date + "T00:00:00");
+        if (Number.isFinite(t) && new Date(t).getFullYear() === target && t > best) {
+          best = t;
+        }
+      });
+      return best || getRecordTime(item);
+    }
+
+    function getAllFilterYears(sourceRecords = records, onlyTravelled = false) {
+      const current = new Date().getFullYear();
+      const years = new Set([current]);
+      (Array.isArray(sourceRecords) ? sourceRecords : []).forEach(item => {
+        if (onlyTravelled && !isTravelled(item.status)) return;
+        getRecordVisitYears(item).forEach(y => years.add(y));
+      });
+      return [...years].sort((a, b) => b - a);
+    }
+
+    function renderRecordYearChips() {
+      if (!els.yearFilterChips) return;
+      const currentYear = new Date().getFullYear();
+      const years = getAllFilterYears(records, false);
+      const selected = String((els.recordsYearFilterInput && els.recordsYearFilterInput.value) || "");
+      if (selected && !years.includes(Number(selected)) && els.recordsYearFilterInput) {
+        els.recordsYearFilterInput.value = "";
+      }
+      const activeVal = String((els.recordsYearFilterInput && els.recordsYearFilterInput.value) || "");
+      const chipsHtml = [
+        `<div class="f-chip year-chip${activeVal === "" ? " active" : ""}" data-year="">Tüm Yıllar</div>`,
+        ...years.map(y => {
+          const label = y === currentYear ? `Bu Yıl (${y})` : String(y);
+          return `<div class="f-chip year-chip${activeVal === String(y) ? " active" : ""}" data-year="${y}">${label}</div>`;
+        })
+      ].join("");
+      els.yearFilterChips.innerHTML = chipsHtml;
+    }
+
+    function ensureExploreYearOptions() {
+      if (!els.exploreYearSelect) return;
+      const activeRecs = isFriendView ? (currentFriendData ? currentFriendData.records : []) : records;
+      const currentYear = new Date().getFullYear();
+      const years = getAllFilterYears(activeRecs, true);
+      const prev = String(els.exploreYearSelect.value || "");
+      const options = [
+        `<option value="">Tüm Yıllar</option>`,
+        ...years.map(y => `<option value="${y}">${y === currentYear ? `Bu Yıl (${y})` : y}</option>`)
+      ].join("");
+      els.exploreYearSelect.innerHTML = options;
+      els.exploreYearSelect.value = prev && years.includes(Number(prev)) ? prev : "";
+    }
+
+    function getExploreFilteredRecords() {
+      const activeRecs = isFriendView ? (currentFriendData ? currentFriendData.records : []) : records;
+      const yearVal = String((els.exploreYearSelect && els.exploreYearSelect.value) || "");
+      return activeRecs.filter(item => isTravelled(item.status) && recordMatchesYear(item, yearVal));
+    }
+
+    function updateExploreYearCount(filteredRecords) {
+      if (!els.exploreYearCount) return;
+      const countrySet = new Set();
+      (filteredRecords || []).forEach(item => {
+        const key = (item.countryCode || "").trim().toLowerCase() || normalizeKey(item.country);
+        if (key) countrySet.add(key);
+      });
+      els.exploreYearCount.textContent = countrySet.size + " ülke";
+    }
+
     function getVisibleRecords() {
       const q = String(els.recordsSearchInput.value || "").trim().toLowerCase();
       const statusFilter = String(els.recordsStatusFilterInput.value || "");
+      const yearFilter = String((els.recordsYearFilterInput && els.recordsYearFilterInput.value) || "");
       const sortBy = String(els.recordsSortInput.value || "newest");
 
       let list = [...records].filter(item => {
         const city = String(item.city || "").toLowerCase();
         const country = String(item.country || "").toLowerCase();
         const note = String(item.note || "").toLowerCase();
+        const visitYears = getRecordVisitYears(item).map(String);
         const hitQuery = !q ||
           city.includes(q) ||
           country.includes(q) ||
-          note.includes(q);
+          note.includes(q) ||
+          visitYears.some(y => y.includes(q));
         const hitStatus = !statusFilter || item.status === statusFilter;
-        return hitQuery && hitStatus;
+        const hitYear = recordMatchesYear(item, yearFilter);
+        return hitQuery && hitStatus && hitYear;
       });
 
       switch (sortBy) {
         case "oldest":
           list.sort((a, b) => {
+            if (yearFilter) {
+              return getRecordLatestTimeForYear(a, yearFilter) - getRecordLatestTimeForYear(b, yearFilter);
+            }
             if (!a.date && b.date) return 1;
             if (a.date && !b.date) return -1;
             const da = a.date || a.createdAt || "";
@@ -3879,6 +4066,9 @@
         case "newest":
         default:
           list.sort((a, b) => {
+            if (yearFilter) {
+              return getRecordLatestTimeForYear(b, yearFilter) - getRecordLatestTimeForYear(a, yearFilter);
+            }
             if (!a.date && b.date) return 1;
             if (a.date && !b.date) return -1;
             const da = a.date || a.createdAt || "";
@@ -3890,13 +4080,22 @@
     }
 
     function hasActiveRecordFilters() {
-      return !!String(els.recordsSearchInput.value || "").trim() || !!String(els.recordsStatusFilterInput.value || "");
+      return !!String(els.recordsSearchInput.value || "").trim()
+        || !!String(els.recordsStatusFilterInput.value || "")
+        || !!String((els.recordsYearFilterInput && els.recordsYearFilterInput.value) || "");
     }
 
     function resetRecordFilters() {
       els.recordsSearchInput.value = "";
       els.recordsStatusFilterInput.value = "";
+      if (els.recordsYearFilterInput) els.recordsYearFilterInput.value = "";
       els.recordsSortInput.value = "newest";
+      document.querySelectorAll("#statusFilterChips .f-chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.status === "");
+      });
+      document.querySelectorAll("#sortPills .sort-pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.sort === "newest");
+      });
     }
 
     function exportJson() {
@@ -4750,21 +4949,48 @@
       if (currentScreen === "records") renderRecords();
       if (currentScreen === "summary") renderSummaryDashboard();
       if (currentScreen === "map") {
+        renderWorldLayers();
         renderExplorePins();
       }
       renderTimeline(); 
     }
 
     function renderRecords() {
+      renderRecordYearChips();
       let visible = getVisibleRecords();
+      const yearFilter = String((els.recordsYearFilterInput && els.recordsYearFilterInput.value) || "");
+      const statusFilter = String(els.recordsStatusFilterInput.value || "");
+      const searchQ = String(els.recordsSearchInput.value || "").trim();
+
+      if (els.recordsFilterSummary) {
+        if (hasActiveRecordFilters()) {
+          const uniqueCountryKeys = new Set(
+            visible.map(item => (item.countryCode || "").trim().toLowerCase() || normalizeKey(item.country)).filter(Boolean)
+          );
+          const parts = [];
+          if (yearFilter) parts.push(yearFilter + " yılı");
+          if (statusFilter && STATUS_TEXT[statusFilter]) parts.push(STATUS_TEXT[statusFilter]);
+          if (searchQ) parts.push('"' + searchQ + '"');
+          const prefix = parts.length ? parts.join(" · ") + ": " : "";
+          els.recordsFilterSummary.innerHTML =
+            `<span>${esc(prefix)}${uniqueCountryKeys.size} ülke · ${visible.length} şehir</span>` +
+            `<button type="button" class="records-filter-clear" data-clear-record-filters="1">Temizle</button>`;
+          els.recordsFilterSummary.hidden = false;
+        } else {
+          els.recordsFilterSummary.hidden = true;
+          els.recordsFilterSummary.innerHTML = "";
+        }
+      }
+
       if (!visible.length) {
         els.recordsList.innerHTML = records.length > 0 
-          ? `<div class='empty'>${EMPTY_SVG_LUGGAGE}<span>Kriterlerinize uygun şehir bulunamadı.</span></div>`
+          ? `<div class='empty'>${EMPTY_SVG_LUGGAGE}<span>${yearFilter ? esc(yearFilter) + " yılı için kriterlerinize uygun kayıt bulunamadı." : "Kriterlerinize uygun şehir bulunamadı."}</span></div>`
           : `<div class='empty'>${EMPTY_SVG_LUGGAGE}<span>Henüz hiç kayıt eklemediniz.<br>Sağ alttaki <strong>+</strong> ile başlayın!</span></div>`;
         return;
       }
       
-      const isCustomMode = els.recordsSearchInput.value.trim() !== "" || els.recordsStatusFilterInput.value !== "" || els.recordsSortInput.value !== "newest" && els.recordsSortInput.value !== "oldest";
+      const sortBy = String(els.recordsSortInput.value || "newest");
+      const isCustomMode = searchQ !== "" || (sortBy !== "newest" && sortBy !== "oldest");
       let groupList = [];
       
       if (isCustomMode) {
@@ -4772,7 +4998,7 @@
       } else {
         const groups = new Map();
         visible.forEach(item => {
-          const countryName = item.country || "Ulke bilinmiyor";
+          const countryName = item.country || "Ülke bilinmiyor";
           const rawKey = item.countryCode || countryName;
           const key = String(rawKey || "").trim().toLowerCase();
           if (!groups.has(key)) groups.set(key, { key, country: countryName, items: [] });
@@ -5432,13 +5658,15 @@
       ).join("");
     }
 
-    function renderExplorePins() {
+    function renderExplorePins(preserveView = false) {
       if (!exploreMarkerLayer || !exploreMap) return;
+      ensureExploreYearOptions();
       exploreMarkerLayer.clearLayers();
       const points = [];
       
-      // GUVENLIK: Arkadas modundaysak sadece arkadas verilerini kullan
-      const activeRecs = isFriendView ? (currentFriendData ? currentFriendData.records : []) : records;
+      // GUVENLIK: Arkadas modundaysak sadece arkadas verilerini kullan + secili yil filtresi
+      const activeRecs = getExploreFilteredRecords();
+      updateExploreYearCount(activeRecs);
       
       activeRecs.forEach(item => {
         if (item.status === 'planned') return;
@@ -5502,24 +5730,26 @@
         marker.addTo(exploreMarkerLayer);
         points.push([item.lat, item.lng]);
       });
-      exploreMap.setView([22, 10], 2.35);
+      if (!preserveView) {
+        exploreMap.setView([22, 10], 2.35);
+      }
     }
 
-    function getVisitedCodesLower() {
+    function getVisitedCodesLower(sourceRecords = records) {
       const set = new Set();
-      records.forEach(item => { if ((item.status === "visited" || item.status === "again") && item.countryCode) set.add(item.countryCode.toLowerCase()); });
+      sourceRecords.forEach(item => { if ((item.status === "visited" || item.status === "again") && item.countryCode) set.add(item.countryCode.toLowerCase()); });
       return set;
     }
 
-    function getVisitedCodesUpper() {
+    function getVisitedCodesUpper(sourceRecords = records) {
       const set = new Set();
-      records.forEach(item => { if ((item.status === "visited" || item.status === "again") && item.countryCode) set.add(item.countryCode.toUpperCase()); });
+      sourceRecords.forEach(item => { if ((item.status === "visited" || item.status === "again") && item.countryCode) set.add(item.countryCode.toUpperCase()); });
       return set;
     }
 
-    function getVisitedCountryNamesLower() {
+    function getVisitedCountryNamesLower(sourceRecords = records) {
       const set = new Set();
-      records.forEach(item => {
+      sourceRecords.forEach(item => {
         if (!isTravelled(item.status) || !item.country) return;
         const variants = getCountryNameVariants(item.country);
         variants.forEach(v => set.add(v));
@@ -5563,9 +5793,9 @@
       return [...set];
     }
 
-    function getVisitedPoints() {
+    function getVisitedPoints(sourceRecords = records) {
       const points = [];
-      records.forEach(item => {
+      sourceRecords.forEach(item => {
         if (!isTravelled(item.status)) return;
         if (!Number.isFinite(item.lat) || !Number.isFinite(item.lng)) return;
         points.push({ lat: item.lat, lng: item.lng });
@@ -6103,10 +6333,34 @@
 
     function renderTimeline() {
       if (!els.timelineContainer) return;
-      
-      const travelled = records.filter(item => isTravelled(item.status));
+
+      const selectedYear = Number(els.summaryYearSelect && els.summaryYearSelect.value) || new Date().getFullYear();
+      const filterByYear = timelineScope === "year";
+      const allTravelled = records.filter(item => isTravelled(item.status));
+      const travelled = filterByYear
+        ? allTravelled.filter(item => recordMatchesYear(item, selectedYear))
+        : allTravelled;
+
+      const yearCountryCount = new Set(
+        allTravelled
+          .filter(item => recordMatchesYear(item, selectedYear))
+          .map(item => (item.countryCode || "").trim().toLowerCase() || normalizeKey(item.country))
+          .filter(Boolean)
+      ).size;
+
+      if (els.timelineScopeYearBtn) {
+        els.timelineScopeYearBtn.textContent = `${selectedYear} (${yearCountryCount})`;
+        els.timelineScopeYearBtn.classList.toggle("active", filterByYear);
+      }
+      if (els.timelineScopeAllBtn) {
+        els.timelineScopeAllBtn.classList.toggle("active", !filterByYear);
+      }
+
       if (!travelled.length) {
-        els.timelineContainer.innerHTML = '<div class="country-album-empty" style="margin-left:0; width:100%;">Henüz seyahat koleksiyonun boş.</div>';
+        const emptyMsg = filterByYear
+          ? `${selectedYear} yılında gidilen ülke kaydı bulunmuyor.`
+          : "Henüz seyahat koleksiyonun boş.";
+        els.timelineContainer.innerHTML = `<div class="country-album-empty" style="margin-left:0; width:100%;">${esc(emptyMsg)}</div>`;
         return;
       }
 
@@ -6114,8 +6368,9 @@
       const countryGroups = {};
       travelled.forEach(item => {
         const code = (item.countryCode || 'xx').toLowerCase();
-        if (!countryGroups[code]) {
-          countryGroups[code] = {
+        const groupKey = code !== 'xx' ? code : ('name:' + normalizeKey(item.country));
+        if (!countryGroups[groupKey]) {
+          countryGroups[groupKey] = {
             code: code,
             name: item.country || 'Bilinmeyen Ülke',
             cities: new Set(),
@@ -6123,13 +6378,13 @@
             photo: null
           };
         }
-        countryGroups[code].cities.add(item.city);
-        const time = getRecordTime(item);
-        if (time > countryGroups[code].latestDate) {
-          countryGroups[code].latestDate = time;
+        countryGroups[groupKey].cities.add(item.city);
+        const time = getRecordLatestTimeForYear(item, filterByYear ? selectedYear : null);
+        if (time >= countryGroups[groupKey].latestDate) {
+          countryGroups[groupKey].latestDate = time;
           // Use the latest trip photo as representative photo if available
           if (Array.isArray(item.photos) && item.photos.length > 0) {
-            countryGroups[code].photo = item.photos[0];
+            countryGroups[groupKey].photo = item.photos[0];
           }
         }
       });
