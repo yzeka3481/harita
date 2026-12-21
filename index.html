@@ -223,7 +223,12 @@
     .filter-chips-scroll::-webkit-scrollbar{display:none}
     .f-chip{flex-shrink:0; padding:8px 16px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:rgba(255,255,255,0.6); font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s}
     .f-chip.active{background:var(--primary); color:#0a1e36; border-color:var(--primary); box-shadow:0 4px 12px rgba(97,176,255,0.3)}
-    .f-chip.year-chip{padding:6px 13px; font-size:11px; border-radius:999px}
+    .records-subbar{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px}
+    .records-subbar .sort-pills{margin-top:0; flex-wrap:wrap}
+    .records-year-wrap{display:inline-flex; align-items:center; gap:6px; padding:4px 6px 4px 10px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); flex-shrink:0}
+    .records-year-wrap span{font-size:11px; color:rgba(255,255,255,0.6); font-weight:700}
+    .records-year-select{width:auto; min-width:104px; height:auto; padding:5px 10px; border-radius:999px; border:1px solid rgba(97,176,255,0.28); background:rgba(14,35,62,0.9); color:#eef7ff; font-size:11px; font-weight:700; cursor:pointer}
+    .records-year-select.has-value{border-color:var(--primary); color:var(--primary)}
     .records-filter-summary{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 2px 12px; padding:8px 12px; border-radius:12px; background:rgba(97,176,255,0.1); border:1px solid rgba(97,176,255,0.22); font-size:12px; color:#d8ecff; font-weight:600}
     .records-filter-clear{border:none; background:rgba(255,255,255,0.1); color:#fff; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer}
     .timeline-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px}
@@ -442,18 +447,27 @@
     .summary-stat small{display:block;font-size:11px;color:#d6e8fb;margin-bottom:6px}
     .summary-stat strong{display:block;font-size:22px;line-height:1.1;font-weight:600}
     .summary-note{margin-top:8px;font-size:12px;color:#dcecff}
-    .story-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
-    .story-btn{border:none;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#e7f3ff}
+    .story-actions{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .story-btn{border:none;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#e7f3ff;transition:transform .15s,opacity .15s}
+    .story-btn:active:not(:disabled){transform:scale(.97)}
     .story-btn.primary{background:#67b4ff;color:#09223c}
+    .story-btn.reel-btn{background:linear-gradient(135deg,#00d4ff,#7c5cff);color:#ffffff;box-shadow:0 6px 18px rgba(0,180,255,.26)}
+    .story-btn.reel-btn.recording{background:linear-gradient(135deg,#ff5f6d,#d93b58);color:#fff}
     .story-btn:disabled{opacity:.5;cursor:not-allowed}
     .story-preview{position:relative; margin-top:10px;border:1px solid #44698f;border-radius:12px;background:#122b4a;padding:10px}
     .story-preview img{display:block;width:100%;max-width:220px;margin:0 auto;border-radius:8px;border:1px solid rgba(255,255,255,.22);cursor:pointer}
+    .story-preview video{display:block;width:100%;max-width:240px;aspect-ratio:9/16;margin:0 auto;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#081b33;object-fit:contain}
     .story-preview p{margin:8px 0 0;font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
     .story-close-btn{position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); color:#fff; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; font-weight:700; z-index:10; transition:all 0.2s}
     .story-close-btn:hover{background:rgba(255,50,50,0.4); border-color:rgba(255,50,50,0.6)}
     .download-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none}
     .download-btn.disabled{pointer-events:none;opacity:.55}
     .download-btn.story{background:#4a90e8;color:#fff}
+    .download-btn.reel{background:linear-gradient(135deg,#5a67f2,#2ea3f2);color:#fff}
+    .reel-progress-wrap{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(8,27,51,.65);border:1px solid rgba(97,176,255,.25)}
+    .reel-progress-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#d6e9ff;font-weight:700;margin-bottom:6px}
+    .reel-progress-bar{height:7px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+    .reel-progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#00d4ff,#7c5cff);transition:width .12s linear}
     .auth-card{border:1px solid rgba(255,255,255,.22);border-radius:14px;background:linear-gradient(180deg,#1d3b5d,#183452);padding:12px;margin-bottom:12px}
     .auth-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .auth-state{font-size:12px;color:#dbeafc;line-height:1.35}
@@ -951,18 +965,24 @@
           <div class="f-chip" data-status="again">Tekrar</div>
         </div>
 
-        <div id="yearFilterChips" class="filter-chips-scroll" aria-label="Yıl filtresi"></div>
+        <div class="records-subbar">
+          <div id="sortPills" class="sort-pills">
+            <div class="sort-pill active" data-sort="newest">En Yeni</div>
+            <div class="sort-pill" data-sort="expensive">Pahalı</div>
+            <div class="sort-pill" data-sort="rating">Popüler</div>
+            <div class="sort-pill" data-sort="city-asc">A-Z</div>
+          </div>
 
-        <div id="sortPills" class="sort-pills">
-          <div class="sort-pill active" data-sort="newest">En Yeni</div>
-          <div class="sort-pill" data-sort="expensive">Pahalı</div>
-          <div class="sort-pill" data-sort="rating">Popüler</div>
-          <div class="sort-pill" data-sort="city-asc">A-Z</div>
+          <label class="records-year-wrap">
+            <span>Yıl</span>
+            <select id="recordsYearFilterInput" class="records-year-select" aria-label="Yıl filtresi">
+              <option value="">Tüm Yıllar</option>
+            </select>
+          </label>
         </div>
         
         <!-- Hidden inputs to keep existing logic working -->
         <input type="hidden" id="recordsStatusFilterInput" value="">
-        <input type="hidden" id="recordsYearFilterInput" value="">
         <input type="hidden" id="recordsSortInput" value="newest">
       </div>
 
@@ -1168,16 +1188,34 @@
       </article>
 
       <article class="card">
-        <h2>Paylaşılabilir Story</h2>
-        <p class="hint">Seçilen yıl için Instagram Story (1080x1920) oluştur.</p>
+        <h2>Paylaşılabilir Story &amp; Reels</h2>
+        <p class="hint">Seçilen yıl için 1080x1920 görsel Story veya animasyonlu Reels videosu oluştur.</p>
         <div class="story-actions">
-          <button id="generateStoryBtn" class="story-btn primary" type="button">Oluştur</button>
-          <a id="downloadStoryBtn" class="download-btn story disabled" href="#" download="seyahat-story.png" aria-disabled="true" tabindex="-1">İndir</a>
+          <button id="generateStoryBtn" class="story-btn primary" type="button">Story Oluştur</button>
+          <a id="downloadStoryBtn" class="download-btn story disabled" href="#" download="seyahat-story.png" aria-disabled="true" tabindex="-1">Görseli İndir</a>
+        </div>
+        <div class="story-actions" style="margin-top:8px;">
+          <button id="generateReelBtn" class="story-btn reel-btn" type="button">🎬 Reels Oluştur</button>
+          <a id="downloadReelBtn" class="download-btn reel disabled" href="#" download="seyahat-reels.webm" aria-disabled="true" tabindex="-1">Videoyu İndir</a>
+        </div>
+        <div id="reelProgressWrap" class="reel-progress-wrap" hidden>
+          <div class="reel-progress-head">
+            <span id="reelProgressText">Animasyonlu Reels hazırlanıyor...</span>
+            <span id="reelProgressPct">%0</span>
+          </div>
+          <div class="reel-progress-bar">
+            <div id="reelProgressFill" class="reel-progress-fill"></div>
+          </div>
         </div>
         <div id="storyPreviewWrap" class="story-preview" hidden>
           <button id="closeStoryBtn" class="story-close-btn" type="button" title="Kapat" aria-label="Önizlemeyi kapat">×</button>
           <img id="storyPreviewImg" alt="Story önizleme" data-gallery-photo="1">
-          <p>Önizleme — büyütmek için görsele tıkla, kaydetmek için "İndir" butonunu kullan.</p>
+          <p>Story önizleme — büyütmek için görsele tıkla, kaydetmek için "Görseli İndir" butonunu kullan.</p>
+        </div>
+        <div id="reelPreviewWrap" class="story-preview" hidden>
+          <button id="closeReelBtn" class="story-close-btn" type="button" title="Kapat" aria-label="Reels önizlemeyi kapat">×</button>
+          <video id="reelPreviewVideo" controls playsinline loop muted></video>
+          <p id="reelPreviewHint">Reels önizleme — kaydetmek için "Videoyu İndir" butonunu kullan.</p>
         </div>
       </article>
 
@@ -1523,7 +1561,6 @@
       recordsSortInput: document.getElementById("recordsSortInput"),
       recordsStatusFilterInput: document.getElementById("recordsStatusFilterInput"),
       recordsYearFilterInput: document.getElementById("recordsYearFilterInput"),
-      yearFilterChips: document.getElementById("yearFilterChips"),
       recordsFilterSummary: document.getElementById("recordsFilterSummary"),
       exploreYearFilterWrap: document.getElementById("exploreYearFilterWrap"),
       exploreYearSelect: document.getElementById("exploreYearSelect"),
@@ -1544,6 +1581,16 @@
       storyPreviewWrap: document.getElementById("storyPreviewWrap"),
       storyPreviewImg: document.getElementById("storyPreviewImg"),
       closeStoryBtn: document.getElementById("closeStoryBtn"),
+      generateReelBtn: document.getElementById("generateReelBtn"),
+      downloadReelBtn: document.getElementById("downloadReelBtn"),
+      reelProgressWrap: document.getElementById("reelProgressWrap"),
+      reelProgressText: document.getElementById("reelProgressText"),
+      reelProgressPct: document.getElementById("reelProgressPct"),
+      reelProgressFill: document.getElementById("reelProgressFill"),
+      reelPreviewWrap: document.getElementById("reelPreviewWrap"),
+      reelPreviewVideo: document.getElementById("reelPreviewVideo"),
+      reelPreviewHint: document.getElementById("reelPreviewHint"),
+      closeReelBtn: document.getElementById("closeReelBtn"),
       exportJsonBtn: document.getElementById("exportJsonBtn"),
       importJsonBtn: document.getElementById("importJsonBtn"),
       importJsonInput: document.getElementById("importJsonInput"),
@@ -1947,13 +1994,8 @@
         });
       });
 
-      if (els.yearFilterChips) {
-        els.yearFilterChips.addEventListener("click", e => {
-          const chip = e.target.closest(".f-chip[data-year]");
-          if (!chip) return;
-          if (els.recordsYearFilterInput) els.recordsYearFilterInput.value = chip.dataset.year || "";
-          renderRecords();
-        });
+      if (els.recordsYearFilterInput) {
+        els.recordsYearFilterInput.addEventListener("change", renderRecords);
       }
 
       if (els.recordsFilterSummary) {
@@ -2010,6 +2052,22 @@
       els.closeStoryBtn.addEventListener("click", () => {
         els.storyPreviewWrap.hidden = true;
       });
+      if (els.generateReelBtn) {
+        els.generateReelBtn.addEventListener("click", generateReelSummary);
+      }
+      if (els.downloadReelBtn) {
+        els.downloadReelBtn.addEventListener("click", e => {
+          if (els.downloadReelBtn.classList.contains("disabled")) e.preventDefault();
+        });
+      }
+      if (els.closeReelBtn) {
+        els.closeReelBtn.addEventListener("click", () => {
+          if (els.reelPreviewVideo) {
+            try { els.reelPreviewVideo.pause(); } catch {}
+          }
+          els.reelPreviewWrap.hidden = true;
+        });
+      }
       els.exportJsonBtn.addEventListener("click", exportJson);
       els.importJsonBtn.addEventListener("click", () => els.importJsonInput.click());
       els.importJsonInput.addEventListener("change", onImportJson);
@@ -3971,23 +4029,19 @@
       return [...years].sort((a, b) => b - a);
     }
 
-    function renderRecordYearChips() {
-      if (!els.yearFilterChips) return;
+    function ensureRecordYearOptions() {
+      if (!els.recordsYearFilterInput) return;
       const currentYear = new Date().getFullYear();
       const years = getAllFilterYears(records, false);
-      const selected = String((els.recordsYearFilterInput && els.recordsYearFilterInput.value) || "");
-      if (selected && !years.includes(Number(selected)) && els.recordsYearFilterInput) {
-        els.recordsYearFilterInput.value = "";
-      }
-      const activeVal = String((els.recordsYearFilterInput && els.recordsYearFilterInput.value) || "");
-      const chipsHtml = [
-        `<div class="f-chip year-chip${activeVal === "" ? " active" : ""}" data-year="">Tüm Yıllar</div>`,
-        ...years.map(y => {
-          const label = y === currentYear ? `Bu Yıl (${y})` : String(y);
-          return `<div class="f-chip year-chip${activeVal === String(y) ? " active" : ""}" data-year="${y}">${label}</div>`;
-        })
+      const prev = String(els.recordsYearFilterInput.value || "");
+      const optionsHtml = [
+        `<option value="">Tüm Yıllar</option>`,
+        ...years.map(y => `<option value="${y}">${y === currentYear ? `Bu Yıl (${y})` : y}</option>`)
       ].join("");
-      els.yearFilterChips.innerHTML = chipsHtml;
+      els.recordsYearFilterInput.innerHTML = optionsHtml;
+      const nextVal = prev && years.includes(Number(prev)) ? prev : "";
+      els.recordsYearFilterInput.value = nextVal;
+      els.recordsYearFilterInput.classList.toggle("has-value", nextVal !== "");
     }
 
     function ensureExploreYearOptions() {
@@ -4956,7 +5010,7 @@
     }
 
     function renderRecords() {
-      renderRecordYearChips();
+      ensureRecordYearOptions();
       let visible = getVisibleRecords();
       const yearFilter = String((els.recordsYearFilterInput && els.recordsYearFilterInput.value) || "");
       const statusFilter = String(els.recordsStatusFilterInput.value || "");
@@ -5085,6 +5139,9 @@
 
     let currentStoryObjectUrl = null;
     let currentStorySignature = "";
+    let currentReelObjectUrl = null;
+    let currentReelSignature = "";
+    let activeReelController = null;
 
     function resetStoryPreview() {
       if (currentStoryObjectUrl) {
@@ -5099,6 +5156,42 @@
       els.downloadStoryBtn.setAttribute("download", "seyahat-story.png");
       els.storyPreviewWrap.hidden = true;
       els.storyPreviewImg.removeAttribute("src");
+    }
+
+    function cancelActiveReelRecording() {
+      if (activeReelController) {
+        try { activeReelController.cancel(); } catch {}
+        activeReelController = null;
+      }
+    }
+
+    function resetReelPreview() {
+      cancelActiveReelRecording();
+      if (currentReelObjectUrl) {
+        try { URL.revokeObjectURL(currentReelObjectUrl); } catch {}
+        currentReelObjectUrl = null;
+      }
+      currentReelSignature = "";
+      if (els.reelProgressWrap) els.reelProgressWrap.hidden = true;
+      if (els.reelProgressFill) els.reelProgressFill.style.width = "0%";
+      if (els.reelProgressPct) els.reelProgressPct.textContent = "%0";
+      if (els.generateReelBtn) {
+        els.generateReelBtn.classList.remove("recording");
+        els.generateReelBtn.textContent = "🎬 Reels Oluştur";
+      }
+      if (els.downloadReelBtn) {
+        els.downloadReelBtn.classList.add("disabled");
+        els.downloadReelBtn.setAttribute("aria-disabled", "true");
+        els.downloadReelBtn.setAttribute("tabindex", "-1");
+        els.downloadReelBtn.setAttribute("href", "#");
+        els.downloadReelBtn.setAttribute("download", "seyahat-reels.webm");
+      }
+      if (els.reelPreviewVideo) {
+        try { els.reelPreviewVideo.pause(); } catch {}
+        els.reelPreviewVideo.removeAttribute("src");
+        try { els.reelPreviewVideo.load(); } catch {}
+      }
+      if (els.reelPreviewWrap) els.reelPreviewWrap.hidden = true;
     }
 
     function getStoryStatsSignature(year, stats) {
@@ -5135,9 +5228,15 @@
         : "Henüz veri yok.";
       const canGenerate = stats.yearTrips > 0;
       els.generateStoryBtn.disabled = !canGenerate;
+      if (els.generateReelBtn) {
+        els.generateReelBtn.disabled = !canGenerate && !activeReelController;
+      }
       const nextSignature = getStoryStatsSignature(selectedYear, stats);
       if (!canGenerate || (currentStorySignature && currentStorySignature !== nextSignature)) {
         resetStoryPreview();
+      }
+      if (!canGenerate || (currentReelSignature && currentReelSignature !== nextSignature)) {
+        resetReelPreview();
       }
       renderTimeline();
     }
@@ -5251,6 +5350,7 @@
 
       const budgetMap = {};
       let totalDays = 0;
+      const yearPhotos = [];
       uniqueRecordIds.forEach(id => {
         const item = recordMap.get(id);
         if (!item) return;
@@ -5261,6 +5361,28 @@
         if (Number(item.tripDays) > 0) {
           totalDays += Number(item.tripDays);
         }
+        // Yalnizca CORS-guvenli yerel data:image/ fotograflarini topla
+        if (yearPhotos.length < 3 && Array.isArray(item.photos)) {
+          const safeDataPhoto = item.photos.find(p => typeof p === "string" && p.startsWith("data:image/"));
+          if (safeDataPhoto) yearPhotos.push(safeDataPhoto);
+        }
+      });
+
+      // Kronolojik benzersiz durak listesi (Reels rota sahnesi icin)
+      const seenStops = new Set();
+      const yearStops = [];
+      yearVisitEntries.forEach(e => {
+        const city = (e.record.city || "").trim();
+        const country = (e.record.country || "").trim();
+        const stopKey = city.toLowerCase() + "|" + country.toLowerCase();
+        if (!city || seenStops.has(stopKey)) return;
+        seenStops.add(stopKey);
+        yearStops.push({
+          city,
+          country,
+          countryCode: (e.record.countryCode || "").trim().toUpperCase(),
+          date: (e.visit && e.visit.date) || e.record.date || ""
+        });
       });
 
       return {
@@ -5273,6 +5395,8 @@
         topCountryName: topCountryEntry ? topCountryEntry.name : "",
         topCountryCount: topCountryEntry ? topCountryEntry.count : 0,
         yearCountryCodes,
+        yearStops,
+        yearPhotos,
         budgetMap,
         totalDays
       };
@@ -5485,6 +5609,823 @@
         applyStoryUrl(URL.createObjectURL(blob), true);
       } else {
         applyStoryUrl(canvas.toDataURL("image/png"), false);
+      }
+    }
+
+    function reelClamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function reelEaseOutCubic(t) {
+      const x = reelClamp01(t);
+      return 1 - Math.pow(1 - x, 3);
+    }
+
+    function reelEaseOutBack(t) {
+      const x = reelClamp01(t);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+
+    function reelSceneWindow(t, start, end, fadeIn = 0.035, fadeOut = 0.035) {
+      if (t < start || t > end) return { active: false, local: 0, alpha: 0 };
+      const dur = Math.max(0.0001, end - start);
+      const local = reelClamp01((t - start) / dur);
+      let alpha = 1;
+      if (fadeIn > 0 && t - start < fadeIn) {
+        alpha = Math.min(alpha, reelEaseOutCubic((t - start) / fadeIn));
+      }
+      if (fadeOut > 0 && end - t < fadeOut) {
+        alpha = Math.min(alpha, reelEaseOutCubic((end - t) / fadeOut));
+      }
+      return { active: true, local, alpha: reelClamp01(alpha) };
+    }
+
+    function pickBestReelMimeType() {
+      if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+        return "";
+      }
+      const candidates = [
+        "video/mp4;codecs=avc1.42E01E",
+        "video/mp4",
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+      ];
+      return candidates.find(m => {
+        try { return MediaRecorder.isTypeSupported(m); } catch { return false; }
+      }) || "";
+    }
+
+    function createReelBgCache() {
+      const bg = document.createElement("canvas");
+      bg.width = 1080;
+      bg.height = 1920;
+      const bctx = bg.getContext("2d");
+      if (!bctx) return bg;
+
+      const g = bctx.createLinearGradient(0, 0, 1080, 1920);
+      g.addColorStop(0, "#051224");
+      g.addColorStop(0.32, "#0c2342");
+      g.addColorStop(0.7, "#163f6d");
+      g.addColorStop(1, "#1b5582");
+      bctx.fillStyle = g;
+      bctx.fillRect(0, 0, 1080, 1920);
+
+      // Dekoratif izgaralar
+      bctx.strokeStyle = "rgba(255,255,255,0.032)";
+      bctx.lineWidth = 1;
+      for (let i = 0; i < 1080; i += 80) {
+        bctx.beginPath(); bctx.moveTo(i, 0); bctx.lineTo(i, 1920); bctx.stroke();
+      }
+      for (let i = 0; i < 1920; i += 80) {
+        bctx.beginPath(); bctx.moveTo(0, i); bctx.lineTo(1080, i); bctx.stroke();
+      }
+
+      // Yumusak radyal isiklar
+      const orb1 = bctx.createRadialGradient(930, 240, 20, 930, 240, 460);
+      orb1.addColorStop(0, "rgba(0,212,255,0.16)");
+      orb1.addColorStop(1, "rgba(0,212,255,0)");
+      bctx.fillStyle = orb1;
+      bctx.fillRect(0, 0, 1080, 1920);
+
+      const orb2 = bctx.createRadialGradient(140, 1660, 20, 140, 1660, 520);
+      orb2.addColorStop(0, "rgba(124,92,255,0.18)");
+      orb2.addColorStop(1, "rgba(124,92,255,0)");
+      bctx.fillStyle = orb2;
+      bctx.fillRect(0, 0, 1080, 1920);
+
+      // Ana cam cerceve
+      drawRoundedRect(bctx, 40, 40, 1000, 1840, 56, "rgba(255,255,255,0.024)");
+      bctx.strokeStyle = "rgba(255,255,255,0.12)";
+      bctx.lineWidth = 2;
+      bctx.stroke();
+
+      return bg;
+    }
+
+    function drawReelProgressBars(ctx, t) {
+      const segs = [
+        [0, 0.23],
+        [0.23, 0.51],
+        [0.51, 0.77],
+        [0.77, 1.0]
+      ];
+      const totalW = 888;
+      const gap = 14;
+      const segW = (totalW - gap * (segs.length - 1)) / segs.length;
+      const startX = 96;
+      const y = 78;
+      const h = 7;
+
+      segs.forEach(([s, e], idx) => {
+        const x = startX + idx * (segW + gap);
+        drawRoundedRect(ctx, x, y, segW, h, 4, "rgba(255,255,255,0.18)");
+        const fillRatio = reelClamp01((t - s) / (e - s));
+        if (fillRatio > 0) {
+          drawRoundedRect(ctx, x, y, Math.max(8, segW * fillRatio), h, 4, "#00d4ff");
+        }
+      });
+    }
+
+    function drawReelAmbientMotion(ctx, t) {
+      // Hareketli yumusak isik parcaciklari
+      ctx.save();
+      for (let i = 0; i < 16; i += 1) {
+        const seed = i * 137.5;
+        const px = ((seed * 19.3) % 940) + 70 + Math.sin(t * Math.PI * 2 + i) * 28;
+        const py = ((seed * 37.7 + (1 - t) * 420) % 1760) + 80;
+        const r = 3 + (i % 4) * 2.2;
+        const a = 0.08 + 0.09 * Math.sin(t * Math.PI * 4 + i * 1.4);
+        ctx.fillStyle = i % 2 === 0 ? `rgba(97,176,255,${a.toFixed(3)})` : `rgba(0,229,255,${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawReelFlightArc(ctx, progress) {
+      const p0 = { x: 140, y: 1290 };
+      const p1 = { x: 540, y: 920 };
+      const p2 = { x: 940, y: 1180 };
+      const steps = 48;
+      const maxStep = Math.max(1, Math.floor(steps * reelClamp01(progress)));
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(0,212,255,0.22)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 12]);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      const grad = ctx.createLinearGradient(p0.x, p0.y, p2.x, p2.y);
+      grad.addColorStop(0, "rgba(97,176,255,0.3)");
+      grad.addColorStop(1, "#00e5ff");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      let curX = p0.x, curY = p0.y, prevX = p0.x, prevY = p0.y;
+      for (let i = 0; i <= maxStep; i += 1) {
+        const u = i / steps;
+        const omt = 1 - u;
+        const x = omt * omt * p0.x + 2 * omt * u * p1.x + u * u * p2.x;
+        const y = omt * omt * p0.y + 2 * omt * u * p1.y + u * u * p2.y;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        prevX = curX; prevY = curY;
+        curX = x; curY = y;
+      }
+      ctx.stroke();
+
+      // Baslangic noktasi
+      ctx.fillStyle = "#61b0ff";
+      ctx.beginPath();
+      ctx.arc(p0.x, p0.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ucakta parlayan nokta ve yonlu ok/ucak
+      const angle = Math.atan2(curY - prevY, curX - prevX);
+      ctx.translate(curX, curY);
+      ctx.rotate(angle);
+      ctx.fillStyle = "rgba(0,229,255,0.25)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(-14, -13);
+      ctx.lineTo(-6, 0);
+      ctx.lineTo(-14, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderReelFrame(ctx, bgCanvas, t, selectedYear, stats, preloadedImgs, primaryColor, fontSans) {
+      ctx.clearRect(0, 0, 1080, 1920);
+      ctx.drawImage(bgCanvas, 0, 0);
+      drawReelAmbientMotion(ctx, t);
+      drawReelProgressBars(ctx, t);
+
+      // Alt sabit marka satiri
+      ctx.save();
+      ctx.font = "600 24px " + fontSans;
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.textAlign = "left";
+      ctx.fillText("My Trace", 110, 1824);
+      ctx.textAlign = "right";
+      ctx.fillText(selectedYear + " TRAVEL REELS", 970, 1824);
+      ctx.restore();
+
+      // SAHNE 1: Acilis / Yil ve Ucus Rotasi (0.00 - 0.24)
+      const s1 = reelSceneWindow(t, 0.0, 0.245, 0.03, 0.04);
+      if (s1.active) {
+        ctx.save();
+        ctx.globalAlpha = s1.alpha;
+
+        // Arka planda buyuk yil filigrani
+        const yearScale = 0.78 + 0.22 * reelEaseOutBack(s1.local / 0.45);
+        ctx.save();
+        ctx.translate(540, 590);
+        ctx.scale(yearScale, yearScale);
+        ctx.textAlign = "center";
+        ctx.font = "800 250px " + fontSans;
+        ctx.fillStyle = "rgba(97,176,255,0.12)";
+        ctx.fillText(String(selectedYear), 0, 75);
+        ctx.restore();
+
+        // Donen radar halkalari
+        ctx.save();
+        ctx.translate(540, 620);
+        ctx.rotate(s1.local * 1.4);
+        ctx.strokeStyle = "rgba(0,229,255,0.18)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([28, 22]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 260, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Ust rozet
+        const pillP = reelEaseOutCubic(s1.local / 0.3);
+        const pillY = 470 + (1 - pillP) * 40;
+        drawRoundedRect(ctx, 320, pillY, 440, 64, 32, "rgba(0,212,255,0.14)");
+        ctx.strokeStyle = "rgba(0,212,255,0.42)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#8ceeff";
+        ctx.font = "700 26px " + fontSans;
+        ctx.textAlign = "center";
+        ctx.fillText("PASSPORT • " + selectedYear, 540, pillY + 41);
+
+        // Ana baslik
+        const titleP = reelEaseOutCubic((s1.local - 0.1) / 0.35);
+        const titleY = 670 + (1 - titleP) * 60;
+        ctx.globalAlpha = s1.alpha * titleP;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 94px " + fontSans;
+        ctx.fillText("Travel Reels", 540, titleY);
+
+        const subP = reelEaseOutCubic((s1.local - 0.22) / 0.32);
+        ctx.globalAlpha = s1.alpha * subP;
+        ctx.fillStyle = primaryColor;
+        ctx.font = "700 38px " + fontSans;
+        ctx.fillText("YILLIK KEŞİF SERÜVENİ", 540, titleY + 72);
+
+        // Ucus kavisi animasyonu
+        ctx.globalAlpha = s1.alpha;
+        drawReelFlightArc(ctx, (s1.local - 0.12) / 0.72);
+
+        // Alt ozet pili
+        const footP = reelEaseOutCubic((s1.local - 0.38) / 0.3);
+        ctx.globalAlpha = s1.alpha * footP;
+        const footY = 1430 + (1 - footP) * 36;
+        drawRoundedRect(ctx, 240, footY, 600, 84, 42, "rgba(255,255,255,0.08)");
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 32px " + fontSans;
+        ctx.fillText(
+          `✈️ ${formatInteger(stats.yearTrips)} durak · ${formatInteger(stats.uniqueCountries)} ülke`,
+          540,
+          footY + 53
+        );
+        ctx.restore();
+      }
+
+      // SAHNE 2: Animasyonlu Istatistik Sayaclari (0.22 - 0.52)
+      const s2 = reelSceneWindow(t, 0.22, 0.525, 0.04, 0.04);
+      if (s2.active) {
+        ctx.save();
+        ctx.globalAlpha = s2.alpha;
+
+        const headP = reelEaseOutCubic(s2.local / 0.22);
+        ctx.textAlign = "left";
+        ctx.fillStyle = primaryColor;
+        ctx.font = "700 30px " + fontSans;
+        ctx.fillText("RAKAMLARLA " + selectedYear, 96, 260 + (1 - headP) * 30);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 70px " + fontSans;
+        ctx.fillText("Yılın Özeti", 96, 344 + (1 - headP) * 40);
+
+        const countP = reelEaseOutCubic((s2.local - 0.1) / 0.58);
+        const curKm = Math.round(stats.yearKm * countP);
+        const curCities = Math.round(stats.uniqueCities * countP);
+        const curCountries = Math.round(stats.uniqueCountries * countP);
+
+        const tiles = [
+          { label: "🚗 Yol (km)", val: formatInteger(curKm), x: 96, y: 460, delay: 0.05 },
+          { label: "🏙️ Şehir", val: formatInteger(curCities), x: 554, y: 460, delay: 0.13 },
+          { label: "🌍 Ülke", val: formatInteger(curCountries), x: 96, y: 748, delay: 0.21 },
+          { label: "🏆 En Çok", val: stats.topCountryName || "-", x: 554, y: 748, delay: 0.29 }
+        ];
+
+        tiles.forEach(tile => {
+          const tp = reelEaseOutBack((s2.local - tile.delay) / 0.28);
+          const ta = reelEaseOutCubic((s2.local - tile.delay) / 0.2);
+          ctx.save();
+          ctx.globalAlpha = s2.alpha * ta;
+          const cx = tile.x + 215;
+          const cy = tile.y + 125;
+          const sc = 0.86 + 0.14 * tp;
+          ctx.translate(cx, cy + (1 - ta) * 40);
+          ctx.scale(sc, sc);
+          ctx.translate(-cx, -cy);
+          drawStoryStat(ctx, tile.label, tile.val, tile.x, tile.y, fontSans);
+          ctx.restore();
+        });
+
+        // Alt vurgulu ozet bandi
+        const bandP = reelEaseOutCubic((s2.local - 0.42) / 0.28);
+        ctx.save();
+        ctx.globalAlpha = s2.alpha * bandP;
+        const bandY = 1090 + (1 - bandP) * 40;
+        drawRoundedRect(ctx, 96, bandY, 888, 180, 36, "rgba(0,212,255,0.09)");
+        ctx.strokeStyle = "rgba(0,212,255,0.28)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#8ceeff";
+        ctx.font = "700 28px " + fontSans;
+        ctx.fillText(
+          stats.totalDays > 0 ? "YOLDA GEÇEN SÜRE" : "TOPLAM KEŞİF",
+          540,
+          bandY + 64
+        );
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 54px " + fontSans;
+        const bandMain = stats.totalDays > 0
+          ? `${formatInteger(Math.round(stats.totalDays * countP))} Gün Yolda`
+          : `${formatInteger(Math.round(stats.yearTrips * countP))} Unutulmaz Durak`;
+        ctx.fillText(bandMain, 540, bandY + 134);
+        ctx.restore();
+
+        // Alt kucuk pasaport seridi
+        const codes = (stats.yearCountryCodes && stats.yearCountryCodes.length)
+          ? stats.yearCountryCodes.slice(0, 3)
+          : ["GO", "FLY"];
+        codes.forEach((code, idx) => {
+          const sp = reelEaseOutBack((s2.local - 0.5 - idx * 0.08) / 0.25);
+          if (sp <= 0.01) return;
+          ctx.save();
+          ctx.globalAlpha = s2.alpha * reelClamp01(sp);
+          const sx = 320 + idx * 220;
+          const sy = 1480;
+          ctx.translate(sx, sy);
+          const scale = 1.6 - 0.6 * sp;
+          ctx.scale(scale, scale);
+          const colors = ["rgba(235,105,85,0.55)", "rgba(97,176,255,0.55)", "rgba(56,214,178,0.55)"];
+          drawPassportStamp(ctx, 0, 0, 62, colors[idx % colors.length], code);
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      // SAHNE 3: Kesfedilen Rotalar ve Ziyaret Edilen Sehirler (0.50 - 0.785)
+      const s3 = reelSceneWindow(t, 0.50, 0.785, 0.04, 0.04);
+      if (s3.active) {
+        ctx.save();
+        ctx.globalAlpha = s3.alpha;
+
+        const headP = reelEaseOutCubic(s3.local / 0.22);
+        ctx.textAlign = "left";
+        ctx.fillStyle = primaryColor;
+        ctx.font = "700 30px " + fontSans;
+        ctx.fillText(selectedYear + " ROTA GÜNLÜĞÜ", 96, 250 + (1 - headP) * 30);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 66px " + fontSans;
+        ctx.fillText("Keşfedilen Rotalar", 96, 332 + (1 - headP) * 40);
+
+        const stops = Array.isArray(stats.yearStops) ? stats.yearStops : [];
+        const maxShown = preloadedImgs && preloadedImgs.length ? 4 : 6;
+        const shownStops = stops.slice(0, maxShown);
+        const extraCount = Math.max(0, stops.length - shownStops.length);
+
+        const listTop = 410;
+        const rowH = 142;
+        const lineX = 148;
+
+        // Dikey rota cizgisi animasyonu
+        if (shownStops.length > 1) {
+          const lineProgress = reelEaseOutCubic((s3.local - 0.08) / 0.52);
+          const fullH = (shownStops.length - 1) * rowH;
+          ctx.save();
+          ctx.strokeStyle = "rgba(0,229,255,0.45)";
+          ctx.lineWidth = 4;
+          ctx.setLineDash([10, 10]);
+          ctx.beginPath();
+          ctx.moveTo(lineX, listTop + 44);
+          ctx.lineTo(lineX, listTop + 44 + fullH * lineProgress);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        shownStops.forEach((stop, idx) => {
+          const rp = reelEaseOutCubic((s3.local - 0.06 - idx * 0.08) / 0.24);
+          if (rp <= 0.01) return;
+          const ry = listTop + idx * rowH;
+          const slideX = (1 - rp) * 60;
+
+          ctx.save();
+          ctx.globalAlpha = s3.alpha * rp;
+
+          // Rota noktasi
+          ctx.fillStyle = "#00e5ff";
+          ctx.beginPath();
+          ctx.arc(lineX, ry + 44, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#081b33";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          // Durak karti
+          drawRoundedRect(ctx, 192 + slideX, ry, 792, 112, 26, "rgba(255,255,255,0.065)");
+          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 36px " + fontSans;
+          const cityLabel = fitCanvasLineWithEllipsis(ctx, stop.city, 480);
+          ctx.fillText(cityLabel, 228 + slideX, ry + 50);
+
+          ctx.fillStyle = "rgba(255,255,255,0.65)";
+          ctx.font = "600 25px " + fontSans;
+          const countryLabel = fitCanvasLineWithEllipsis(ctx, stop.country || "-", 480);
+          ctx.fillText(countryLabel, 228 + slideX, ry + 88);
+
+          if (stop.date) {
+            ctx.textAlign = "right";
+            ctx.fillStyle = primaryColor;
+            ctx.font = "700 24px " + fontSans;
+            ctx.fillText(formatDate(stop.date), 952 + slideX, ry + 64);
+            ctx.textAlign = "left";
+          }
+          ctx.restore();
+        });
+
+        if (extraCount > 0) {
+          const ep = reelEaseOutCubic((s3.local - 0.55) / 0.22);
+          ctx.save();
+          ctx.globalAlpha = s3.alpha * ep;
+          const ey = listTop + shownStops.length * rowH + 10;
+          drawRoundedRect(ctx, 192, ey, 320, 56, 28, "rgba(97,176,255,0.16)");
+          ctx.fillStyle = "#9ecbff";
+          ctx.font = "700 26px " + fontSans;
+          ctx.fillText(`+${extraCount} şehir daha`, 228, ey + 37);
+          ctx.restore();
+        }
+
+        // Guvenli yerel (data:image/) ani fotograflari varsa alt polaroid seridi
+        if (Array.isArray(preloadedImgs) && preloadedImgs.length > 0) {
+          const baseY = 1280;
+          const count = preloadedImgs.length;
+          const cardW = 260, cardH = 310;
+          const gap = 36;
+          const totalW = count * cardW + (count - 1) * gap;
+          const startX = (1080 - totalW) / 2;
+
+          preloadedImgs.forEach((img, idx) => {
+            const pp = reelEaseOutBack((s3.local - 0.35 - idx * 0.1) / 0.28);
+            if (pp <= 0.01) return;
+            const px = startX + idx * (cardW + gap);
+            const rot = (idx - (count - 1) / 2) * 0.07;
+
+            ctx.save();
+            ctx.globalAlpha = s3.alpha * reelClamp01(pp);
+            ctx.translate(px + cardW / 2, baseY + cardH / 2 + (1 - reelClamp01(pp)) * 50);
+            ctx.rotate(rot);
+            ctx.scale(0.82 + 0.18 * pp, 0.82 + 0.18 * pp);
+
+            drawRoundedRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 22, "rgba(255,255,255,0.92)");
+            ctx.save();
+            const ix = -cardW / 2 + 14, iy = -cardH / 2 + 14, iw = cardW - 28, ih = cardH - 58;
+            ctx.beginPath();
+            ctx.rect(ix, iy, iw, ih);
+            ctx.clip();
+            const scale = Math.max(iw / img.width, ih / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh);
+            ctx.restore();
+            ctx.restore();
+          });
+        }
+
+        ctx.restore();
+      }
+
+      // SAHNE 4: Sezonun One Cikanlari & Verified Final (0.76 - 1.00)
+      const s4 = reelSceneWindow(t, 0.76, 1.0, 0.04, 0.0);
+      if (s4.active) {
+        ctx.save();
+        ctx.globalAlpha = s4.alpha;
+
+        const cardP = reelEaseOutCubic(s4.local / 0.25);
+        const cardX = 96, cardY = 260 + (1 - cardP) * 50, cardW = 888, cardH = 860;
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 42, "rgba(255,255,255,0.06)");
+        ctx.strokeStyle = "rgba(255,255,255,0.14)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = primaryColor;
+        ctx.font = "700 28px " + fontSans;
+        ctx.fillText(selectedYear + " • SEZON FİNALİ", 146, cardY + 76);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 46px " + fontSans;
+        ctx.fillText("✨ Sezonun Öne Çıkanları", 146, cardY + 142);
+
+        const storyLines = [
+          stats.yearKm > 0
+            ? `Bu yıl tam ${formatInteger(stats.yearKm)} km yol katederek sınırları aştım.`
+            : `Bu yıl ${formatInteger(stats.yearTrips)} seyahat kaydı ile yeni rotalar keşfettim.`,
+          `${formatInteger(stats.uniqueCities)} farklı şehirde yeni anılar biriktirdim.`,
+          stats.totalDays > 0
+            ? `${formatInteger(stats.totalDays)} günlük eşsiz bir keşif yolculuğu tamamlandı.`
+            : `${formatInteger(stats.uniqueCountries)} farklı ülkede unutulmaz anlar yaşadım.`,
+          stats.topCountryName
+            ? `Favori rotam: ${stats.topCountryName}${stats.topCountryCount > 1 ? " (" + stats.topCountryCount + " ziyaret)" : ""}`
+            : "Yeni maceralar için bavullar hazır!"
+        ];
+
+        ctx.font = "500 32px " + fontSans;
+        let curY = cardY + 236;
+        storyLines.forEach((line, idx) => {
+          const lp = reelEaseOutCubic((s4.local - 0.1 - idx * 0.1) / 0.24);
+          const wrapped = wrapCanvasText(ctx, line, 730);
+          ctx.save();
+          ctx.globalAlpha = s4.alpha * lp;
+          const dy = (1 - lp) * 24;
+          ctx.fillStyle = primaryColor;
+          ctx.fillText("•", 148, curY + dy);
+          ctx.fillStyle = "rgba(255,255,255,0.9)";
+          wrapped.forEach((ln, li) => {
+            ctx.fillText(ln, 184, curY + dy + li * 48);
+          });
+          ctx.restore();
+          curY += wrapped.length * 48 + 34;
+        });
+
+        // Verified damga vurus animasyonu
+        const stampP = reelEaseOutBack((s4.local - 0.45) / 0.25);
+        if (stampP > 0.01) {
+          const scx = 540, scy = 1350;
+          // Sok dalgasi halkasi
+          const ringP = reelClamp01((s4.local - 0.52) / 0.3);
+          if (ringP > 0 && ringP < 1) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(0,229,255,${((1 - ringP) * 0.45).toFixed(3)})`;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(scx, scy, 92 + ringP * 90, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.globalAlpha = s4.alpha * reelClamp01(stampP);
+          ctx.translate(scx, scy);
+          const sc = 1.9 - 0.9 * stampP;
+          ctx.scale(sc, sc);
+          drawPassportStamp(ctx, 0, 0, 92, "rgba(0,229,255,0.75)", "VERIFIED");
+          ctx.restore();
+        }
+
+        // Kapanis marka metni
+        const endP = reelEaseOutCubic((s4.local - 0.55) / 0.25);
+        ctx.save();
+        ctx.globalAlpha = s4.alpha * endP;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 54px " + fontSans;
+        ctx.fillText("My Trace", 540, 1580);
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
+        ctx.font = "600 28px " + fontSans;
+        ctx.fillText("Yeni rotalarda görüşmek üzere ✈️", 540, 1636);
+        ctx.restore();
+
+        ctx.restore();
+      }
+    }
+
+    async function preloadSafeReelPhotos(dataUrls) {
+      if (!Array.isArray(dataUrls) || !dataUrls.length) return [];
+      const loaded = await Promise.all(dataUrls.slice(0, 3).map(url => new Promise(resolve => {
+        if (typeof url !== "string" || !url.startsWith("data:image/")) { resolve(null); return; }
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      })));
+      return loaded.filter(Boolean);
+    }
+
+    async function generateReelSummary() {
+      // Zaten kayit suruyorsa iptal et
+      if (activeReelController) {
+        cancelActiveReelRecording();
+        if (els.reelProgressWrap) els.reelProgressWrap.hidden = true;
+        if (els.generateReelBtn) {
+          els.generateReelBtn.classList.remove("recording");
+          els.generateReelBtn.textContent = "🎬 Reels Oluştur";
+        }
+        return;
+      }
+
+      const selectedYear = Number(els.summaryYearSelect.value) || new Date().getFullYear();
+      const stats = getSummaryStats(selectedYear);
+      if (!stats.yearTrips) {
+        alert(selectedYear + " için kayıt yok. Reels oluşturmak için farklı bir yıl seç.");
+        return;
+      }
+
+      const testCanvas = document.createElement("canvas");
+      if (typeof MediaRecorder === "undefined" || typeof testCanvas.captureStream !== "function") {
+        alert("Tarayıcınız animasyonlu video kaydını desteklemiyor. Görsel Story oluşturabilirsiniz.");
+        return;
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        let fontTimer = null;
+        try {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise(resolve => { fontTimer = setTimeout(resolve, 1500); })
+          ]);
+        } catch {} finally {
+          if (fontTimer) clearTimeout(fontTimer);
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const FONT_SANS = "'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+      const primaryColor = (getComputedStyle(document.documentElement).getPropertyValue("--primary") || "").trim() || "#61b0ff";
+      const bgCanvas = createReelBgCache();
+      const preloadedImgs = await preloadSafeReelPhotos(stats.yearPhotos || []);
+
+      const mimeType = pickBestReelMimeType();
+      const isMp4 = mimeType.startsWith("video/mp4");
+      const ext = isMp4 ? "mp4" : "webm";
+
+      let stream;
+      let recorder;
+      try {
+        stream = canvas.captureStream(30);
+        const recOptions = mimeType
+          ? { mimeType, videoBitsPerSecond: 6000000 }
+          : { videoBitsPerSecond: 6000000 };
+        recorder = new MediaRecorder(stream, recOptions);
+      } catch (err) {
+        console.error("Reels MediaRecorder init error:", err);
+        alert("Video kaydedici başlatılamadı. Lütfen tekrar deneyin veya görsel Story oluşturun.");
+        return;
+      }
+
+      const chunks = [];
+      let cancelled = false;
+      let rafId = 0;
+
+      const setProgress = (pct, label) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        if (els.reelProgressFill) els.reelProgressFill.style.width = clamped + "%";
+        if (els.reelProgressPct) els.reelProgressPct.textContent = "%" + clamped;
+        if (els.reelProgressText && label) els.reelProgressText.textContent = label;
+      };
+
+      const stopStreamTracks = () => {
+        try {
+          if (stream) stream.getTracks().forEach(tr => tr.stop());
+        } catch {}
+      };
+
+      activeReelController = {
+        cancel() {
+          cancelled = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          try {
+            if (recorder && recorder.state !== "inactive") recorder.stop();
+          } catch {}
+          stopStreamTracks();
+        }
+      };
+
+      if (els.generateReelBtn) {
+        els.generateReelBtn.classList.add("recording");
+        els.generateReelBtn.textContent = "⏹ İptal Et";
+      }
+      if (els.reelProgressWrap) els.reelProgressWrap.hidden = false;
+      setProgress(0, "Sahne 1/4 · Açılış hazırlanıyor...");
+
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const recordingDone = new Promise(resolve => {
+        recorder.onstop = () => resolve();
+        recorder.onerror = () => resolve();
+      });
+
+      // Ilk kareyi ciz ve kaydi baslat
+      renderReelFrame(ctx, bgCanvas, 0, selectedYear, stats, preloadedImgs, primaryColor, FONT_SANS);
+      recorder.start(250);
+
+      const durationMs = 10500;
+      const startTime = performance.now();
+
+      await new Promise(resolve => {
+        const step = now => {
+          if (cancelled) { resolve(); return; }
+          const elapsed = now - startTime;
+          const t = reelClamp01(elapsed / durationMs);
+          renderReelFrame(ctx, bgCanvas, t, selectedYear, stats, preloadedImgs, primaryColor, FONT_SANS);
+
+          let stageText = "Sahne 1/4 · Açılış hazırlanıyor...";
+          if (t >= 0.77) stageText = "Sahne 4/4 · Final ve video derleniyor...";
+          else if (t >= 0.51) stageText = "Sahne 3/4 · Rotalar ve damgalar ekleniyor...";
+          else if (t >= 0.23) stageText = "Sahne 2/4 · İstatistikler canlandırılıyor...";
+          setProgress(t * 100, stageText);
+
+          if (elapsed < durationMs) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            resolve();
+          }
+        };
+        rafId = requestAnimationFrame(step);
+      });
+
+      try {
+        if (recorder.state !== "inactive") recorder.stop();
+      } catch {}
+      await recordingDone;
+      stopStreamTracks();
+      activeReelController = null;
+
+      if (els.generateReelBtn) {
+        els.generateReelBtn.classList.remove("recording");
+        els.generateReelBtn.textContent = "🎬 Reels Oluştur";
+        els.generateReelBtn.disabled = stats.yearTrips <= 0;
+      }
+
+      if (cancelled || !chunks.length) {
+        if (els.reelProgressWrap) els.reelProgressWrap.hidden = true;
+        return;
+      }
+
+      const finalMime = recorder.mimeType || mimeType || (isMp4 ? "video/mp4" : "video/webm");
+      const finalExt = finalMime.includes("mp4") ? "mp4" : ext;
+      const blob = new Blob(chunks, { type: finalMime });
+      const url = URL.createObjectURL(blob);
+
+      if (currentReelObjectUrl) {
+        try { URL.revokeObjectURL(currentReelObjectUrl); } catch {}
+      }
+      currentReelObjectUrl = url;
+      currentReelSignature = getStoryStatsSignature(selectedYear, stats);
+
+      const now = new Date();
+      const localDate = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+      const fileName = "my-trace-reels-" + selectedYear + "-" + localDate + "." + finalExt;
+
+      if (els.reelProgressWrap) els.reelProgressWrap.hidden = true;
+      if (els.reelPreviewVideo) {
+        els.reelPreviewVideo.src = url;
+        els.reelPreviewVideo.currentTime = 0;
+        els.reelPreviewVideo.play().catch(() => {});
+      }
+      if (els.reelPreviewHint) {
+        els.reelPreviewHint.textContent = `Reels hazır (${finalExt.toUpperCase()}) — kaydetmek için "Videoyu İndir" butonunu kullan.`;
+      }
+      if (els.reelPreviewWrap) els.reelPreviewWrap.hidden = false;
+      if (els.downloadReelBtn) {
+        els.downloadReelBtn.classList.remove("disabled");
+        els.downloadReelBtn.setAttribute("aria-disabled", "false");
+        els.downloadReelBtn.setAttribute("tabindex", "0");
+        els.downloadReelBtn.href = url;
+        els.downloadReelBtn.download = fileName;
       }
     }
 
