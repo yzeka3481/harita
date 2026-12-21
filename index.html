@@ -435,8 +435,9 @@
     .story-btn{border:none;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#e7f3ff}
     .story-btn.primary{background:#67b4ff;color:#09223c}
     .story-btn:disabled{opacity:.5;cursor:not-allowed}
-    .story-preview{position:relative; margin-top:10px;border:1px solid #44698f;border-radius:12px;background:#122b4a;padding:8px}
-    .story-preview img{display:block;width:100%;max-width:220px;margin:0 auto;border-radius:8px;border:1px solid rgba(255,255,255,.22)}
+    .story-preview{position:relative; margin-top:10px;border:1px solid #44698f;border-radius:12px;background:#122b4a;padding:10px}
+    .story-preview img{display:block;width:100%;max-width:220px;margin:0 auto;border-radius:8px;border:1px solid rgba(255,255,255,.22);cursor:pointer}
+    .story-preview p{margin:8px 0 0;font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
     .story-close-btn{position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); color:#fff; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; font-weight:700; z-index:10; transition:all 0.2s}
     .story-close-btn:hover{background:rgba(255,50,50,0.4); border-color:rgba(255,50,50,0.6)}
     .download-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none}
@@ -1142,16 +1143,16 @@
       </article>
 
       <article class="card">
-        <h2>Paylasilabilir Story</h2>
-        <p class="hint">Secilen yil icin Instagram Story (1080x1920) olustur.</p>
+        <h2>Paylaşılabilir Story</h2>
+        <p class="hint">Seçilen yıl için Instagram Story (1080x1920) oluştur.</p>
         <div class="story-actions">
-          <button id="generateStoryBtn" class="story-btn primary" type="button">Olustur</button>
-          <a id="downloadStoryBtn" class="download-btn story disabled" href="#" download="seyahat-story.png">Indir</a>
+          <button id="generateStoryBtn" class="story-btn primary" type="button">Oluştur</button>
+          <a id="downloadStoryBtn" class="download-btn story disabled" href="#" download="seyahat-story.png" aria-disabled="true" tabindex="-1">İndir</a>
         </div>
         <div id="storyPreviewWrap" class="story-preview" hidden>
-          <button id="closeStoryBtn" class="story-close-btn" type="button" title="Kapat">×</button>
-          <img id="storyPreviewImg" alt="Story onizleme">
-          <p>Onizleme - indirmek icin "Story indir" butonunu kullan.</p>
+          <button id="closeStoryBtn" class="story-close-btn" type="button" title="Kapat" aria-label="Önizlemeyi kapat">×</button>
+          <img id="storyPreviewImg" alt="Story önizleme" data-gallery-photo="1">
+          <p>Önizleme — büyütmek için görsele tıkla, kaydetmek için "İndir" butonunu kullan.</p>
         </div>
       </article>
 
@@ -1932,6 +1933,9 @@
       els.authGoogleBtn.addEventListener("click", onGoogleSignIn);
       els.summaryYearSelect.addEventListener("change", renderSummaryDashboard);
       els.generateStoryBtn.addEventListener("click", generateStorySummary);
+      els.downloadStoryBtn.addEventListener("click", e => {
+        if (els.downloadStoryBtn.classList.contains("disabled")) e.preventDefault();
+      });
       els.closeStoryBtn.addEventListener("click", () => {
         els.storyPreviewWrap.hidden = true;
       });
@@ -4853,6 +4857,37 @@
       }).join("");
     }
 
+    let currentStoryObjectUrl = null;
+    let currentStorySignature = "";
+
+    function resetStoryPreview() {
+      if (currentStoryObjectUrl) {
+        try { URL.revokeObjectURL(currentStoryObjectUrl); } catch {}
+        currentStoryObjectUrl = null;
+      }
+      currentStorySignature = "";
+      els.downloadStoryBtn.classList.add("disabled");
+      els.downloadStoryBtn.setAttribute("aria-disabled", "true");
+      els.downloadStoryBtn.setAttribute("tabindex", "-1");
+      els.downloadStoryBtn.setAttribute("href", "#");
+      els.downloadStoryBtn.setAttribute("download", "seyahat-story.png");
+      els.storyPreviewWrap.hidden = true;
+      els.storyPreviewImg.removeAttribute("src");
+    }
+
+    function getStoryStatsSignature(year, stats) {
+      return [
+        year,
+        stats.yearTrips,
+        stats.yearKm,
+        stats.uniqueCities,
+        stats.uniqueCountries,
+        stats.topCountry,
+        stats.totalDays,
+        (stats.yearCountryCodes || []).join(",")
+      ].join("|");
+    }
+
     function renderSummaryDashboard() {
       ensureSummaryYearOptions();
       const selectedYear = Number(els.summaryYearSelect.value) || new Date().getFullYear();
@@ -4863,37 +4898,37 @@
       els.sumUniqueCountries.textContent = formatInteger(stats.uniqueCountries);
       els.sumTopCountry.textContent = stats.topCountry ? stats.topCountry : "-";
       els.summaryIntro.textContent = stats.uniqueCities
-        ? selectedYear + " yilinda " + formatInteger(stats.yearTrips) + " gezi kaydindan " + formatInteger(stats.yearKm) + " km yol cikti."
-        : "Kayit ekledikce yillik ozet burada canli guncellenir.";
+        ? selectedYear + " yılında " + formatInteger(stats.yearTrips) + " gezi kaydından " + formatInteger(stats.yearKm) + " km yol çıktı."
+        : "Kayıt ekledikçe yıllık özet burada canlı güncellenir.";
       const budgetStr = Object.entries(stats.budgetMap || {})
         .map(([curr, amt]) => formatMoney(amt, curr))
         .join(", ");
       
       els.summaryNote.textContent = stats.uniqueCities
-        ? "Toplam " + formatInteger(stats.totalTrips) + " gezi, " + formatInteger(stats.totalDays) + " gun" + (budgetStr ? " ve " + budgetStr : "") + " butce kaydi var."
-        : "Henuz veri yok.";
+        ? "Toplam " + formatInteger(stats.totalTrips) + " gezi, " + formatInteger(stats.totalDays) + " gün" + (budgetStr ? " ve " + budgetStr : "") + " bütçe kaydı var."
+        : "Henüz veri yok.";
       const canGenerate = stats.yearTrips > 0;
       els.generateStoryBtn.disabled = !canGenerate;
-      els.downloadStoryBtn.classList.toggle("disabled", true);
-      els.downloadStoryBtn.setAttribute("href", "#");
-      els.downloadStoryBtn.setAttribute("download", "seyahat-story.png");
-      els.storyPreviewWrap.hidden = true;
-      els.storyPreviewImg.removeAttribute("src");
+      const nextSignature = getStoryStatsSignature(selectedYear, stats);
+      if (!canGenerate || (currentStorySignature && currentStorySignature !== nextSignature)) {
+        resetStoryPreview();
+      }
       renderTimeline();
     }
 
     function ensureSummaryYearOptions() {
-      const years = getSummaryYears();
-      const currentSelection = Number(els.summaryYearSelect.value) || years[0];
+      const { years, latestActiveYear } = getSummaryYearsData();
+      const prevRaw = els.summaryYearSelect.value;
+      const currentSelection = prevRaw ? Number(prevRaw) : (latestActiveYear || years[0]);
       const options = years.map(y => "<option value='" + y + "'>" + y + "</option>").join("");
       els.summaryYearSelect.innerHTML = options;
-      els.summaryYearSelect.value = years.includes(currentSelection) ? String(currentSelection) : String(years[0]);
+      els.summaryYearSelect.value = years.includes(currentSelection) ? String(currentSelection) : String(latestActiveYear || years[0]);
     }
 
-    function getSummaryYears() {
+    function getSummaryYearsData() {
       const current = new Date().getFullYear();
-      const years = new Set([current]);
-      records.forEach(item => {
+      const activeYears = new Set();
+      records.filter(item => isTravelled(item.status)).forEach(item => {
         const visits = getRecordVisits(item);
         let foundVisitYear = false;
         visits.forEach(v => {
@@ -4901,16 +4936,26 @@
             const t = Date.parse(v.date + "T00:00:00");
             if (Number.isFinite(t)) {
               const y = new Date(t).getFullYear();
-              if (y >= 1970) { years.add(y); foundVisitYear = true; }
+              if (y >= 1970) { activeYears.add(y); foundVisitYear = true; }
             }
           }
         });
         if (!foundVisitYear && item.date) {
           const y = getRecordYear(item);
-          if (y >= 1970) years.add(y);
+          if (y >= 1970) activeYears.add(y);
         }
       });
-      return [...years].sort((a, b) => b - a);
+      const allYears = new Set([current, ...activeYears]);
+      const sortedAll = [...allYears].sort((a, b) => b - a);
+      const sortedActive = [...activeYears].sort((a, b) => b - a);
+      return {
+        years: sortedAll,
+        latestActiveYear: sortedActive[0] || current
+      };
+    }
+
+    function getSummaryYears() {
+      return getSummaryYearsData().years;
     }
 
     function getSummaryStats(year) {
@@ -4943,7 +4988,7 @@
         const { record, visit } = e;
         if (!Number.isFinite(record.lat) || !Number.isFinite(record.lng)) return;
         let start = null;
-        if (visit.arrivalFrom === "_home") {
+        if (visit.arrivalFrom === "_home" && Array.isArray(HOME_COORDS) && HOME_COORDS.length >= 2) {
           start = HOME_COORDS;
         } else if (visit.arrivalFrom) {
           const src = recordMap.get(visit.arrivalFrom);
@@ -4951,20 +4996,32 @@
             start = [src.lat, src.lng];
           }
         }
-        if (start) {
+        if (start && Number.isFinite(start[0]) && Number.isFinite(start[1])) {
           hasExplicitRoutes = true;
           directKm += haversineKm(start[0], start[1], record.lat, record.lng);
         }
       });
       const yearKm = Math.round(hasExplicitRoutes ? directKm : calculateRouteKm(yearVisitEntries.map(e => e.record)));
 
-      const countryCount = {};
+      const countryMap = {};
+      const countryCodeCounts = {};
       yearVisitEntries.forEach(e => {
-        if (!e.record.country) return;
-        const key = e.record.country.trim();
-        countryCount[key] = (countryCount[key] || 0) + 1;
+        const rawCountry = (e.record.country || "").trim();
+        if (rawCountry) {
+          const normKey = rawCountry.toLocaleLowerCase("tr-TR");
+          if (!countryMap[normKey]) countryMap[normKey] = { name: rawCountry, count: 0 };
+          countryMap[normKey].count += 1;
+        }
+        const rawCode = (e.record.countryCode || "").trim().toUpperCase();
+        if (/^[A-Z]{2}$/.test(rawCode)) {
+          countryCodeCounts[rawCode] = (countryCodeCounts[rawCode] || 0) + 1;
+        }
       });
-      const topCountry = Object.entries(countryCount).sort((a, b) => b[1] - a[1])[0];
+      const topCountryEntry = Object.values(countryMap).sort((a, b) => b.count - a.count)[0] || null;
+      const yearCountryCodes = Object.entries(countryCodeCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([code]) => code)
+        .slice(0, 3);
 
       const budgetMap = {};
       let totalDays = 0;
@@ -4986,13 +5043,16 @@
         totalTrips: yearVisitEntries.length,
         uniqueCities: uniqueCities.size,
         uniqueCountries: uniqueCountries.size,
-        topCountry: topCountry ? (topCountry[0] + " (" + topCountry[1] + ")") : "",
+        topCountry: topCountryEntry ? (topCountryEntry.name + " (" + topCountryEntry.count + ")") : "",
+        topCountryName: topCountryEntry ? topCountryEntry.name : "",
+        topCountryCount: topCountryEntry ? topCountryEntry.count : 0,
+        yearCountryCodes,
         budgetMap,
         totalDays
       };
     }
 
-    function generateStorySummary() {
+    async function generateStorySummary() {
       const selectedYear = Number(els.summaryYearSelect.value) || new Date().getFullYear();
       const stats = getSummaryStats(selectedYear);
       if (!stats.yearTrips) {
@@ -5000,11 +5060,23 @@
         return;
       }
 
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise(resolve => setTimeout(resolve, 1500))
+          ]);
+        } catch {}
+      }
+
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1920;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
+
+      const FONT_SANS = "'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+      const primaryColor = (getComputedStyle(document.documentElement).getPropertyValue("--primary") || "").trim() || "#61b0ff";
 
       // 1. Modern Arka Plan: Derin bir degrade
       const g = ctx.createLinearGradient(0, 0, 1080, 1920);
@@ -5018,87 +5090,176 @@
       // Dekoratif Izgara (Grid)
       ctx.strokeStyle = "rgba(255,255,255,0.03)";
       ctx.lineWidth = 1;
-      for(let i=0; i<1080; i+=80) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,1920); ctx.stroke(); }
-      for(let i=0; i<1920; i+=80) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(1080,i); ctx.stroke(); }
+      for (let i = 0; i < 1080; i += 80) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1920); ctx.stroke(); }
+      for (let i = 0; i < 1920; i += 80) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1080, i); ctx.stroke(); }
 
       // Dekoratif Daireler
-      ctx.fillStyle = "rgba(97,176,255,0.05)";
+      ctx.fillStyle = "rgba(97,176,255,0.06)";
       ctx.beginPath(); ctx.arc(980, 180, 400, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(0,229,255,0.04)";
+      ctx.fillStyle = "rgba(0,229,255,0.05)";
       ctx.beginPath(); ctx.arc(100, 1700, 500, 0, Math.PI * 2); ctx.fill();
 
       // Ana Çerçeve (Glassmorphism Effect)
-      drawRoundedRect(ctx, 40, 40, 1000, 1840, 60, "rgba(255,255,255,0.02)");
+      drawRoundedRect(ctx, 40, 40, 1000, 1840, 56, "rgba(255,255,255,0.025)");
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Üst Başlık Alanı (Pasaport teması - başlıkla çakışmayacak şekilde hizalı)
+      drawPassportHeader(ctx, 96, 130, 888, 390, selectedYear, stats.yearCountryCodes);
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 80px " + FONT_SANS;
+      ctx.fillText("Travel Story", 140, 326);
+      ctx.restore();
+
+      ctx.font = "700 34px " + FONT_SANS;
+      ctx.fillStyle = primaryColor;
+      ctx.fillText(selectedYear + " • YILLIK SERÜVEN", 140, 386);
+
+      ctx.font = "500 28px " + FONT_SANS;
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.fillText(formatInteger(stats.yearTrips) + " durak tamamlandı", 140, 444);
+
+      // İstatistik Kutuları (Glass Tiles)
+      const statsX1 = 96, statsX2 = 554;
+      const statsY1 = 564, statsY2 = 842;
+
+      drawStoryStat(ctx, "🚗 Yol (km)", formatInteger(stats.yearKm), statsX1, statsY1, FONT_SANS);
+      drawStoryStat(ctx, "🏙️ Şehir", formatInteger(stats.uniqueCities), statsX2, statsY1, FONT_SANS);
+      drawStoryStat(ctx, "🌍 Ülke", formatInteger(stats.uniqueCountries), statsX1, statsY2, FONT_SANS);
+      drawStoryStat(ctx, "🏆 En Çok", stats.topCountryName || "-", statsX2, statsY2, FONT_SANS);
+
+      // Özet Kartı (Highlights)
+      const cardX = 96, cardY = 1136, cardW = 888, cardH = 584;
+      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 40, "rgba(255,255,255,0.055)");
       ctx.strokeStyle = "rgba(255,255,255,0.1)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Üst Başlık Alanı
-      drawPassportHeader(ctx, 96, 210, 888, 330, selectedYear);
-      
-      ctx.shadowColor = "rgba(0,0,0,0.4)";
-      ctx.shadowBlur = 15;
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 82px 'Plus Jakarta Sans', Segoe UI";
-      ctx.fillText("Travel Story", 140, 318);
-      ctx.shadowBlur = 0;
+      ctx.font = "700 36px " + FONT_SANS;
+      ctx.fillText("✨ Sezonun Öne Çıkanları", 146, 1216);
 
-      ctx.font = "600 36px 'Plus Jakarta Sans', Segoe UI";
-      ctx.fillStyle = "var(--primary)";
-      ctx.fillText(selectedYear + " • YILLIK SERÜVEN", 140, 372);
-      
-      ctx.font = "500 28px 'Plus Jakarta Sans', Segoe UI";
-      ctx.fillStyle = "rgba(255,255,255,0.6)";
-      ctx.fillText(formatInteger(stats.yearTrips) + " durak tamamlandı", 140, 435);
+      // Verified Stamp (sağ alt köşede, metinle çakışmayan güvenli alan)
+      const stampCx = 886, stampCy = 1626, stampR = 68;
+      drawPassportStamp(ctx, stampCx, stampCy, stampR, "rgba(0,229,255,0.28)", "VERIFIED");
 
-      // İstatistik Kutuları (Glass Tiles)
-      const statsX1 = 96, statsX2 = 554;
-      const statsY1 = 580, statsY2 = 870;
-      
-      drawStoryStat(ctx, "🚗 Yol (km)", formatInteger(stats.yearKm), statsX1, statsY1);
-      drawStoryStat(ctx, "🏙️ Şehir", formatInteger(stats.uniqueCities), statsX2, statsY1);
-      drawStoryStat(ctx, "🌍 Ülke", formatInteger(stats.uniqueCountries), statsX1, statsY2);
-      drawStoryStat(ctx, "🏆 En Çok", stats.topCountry ? stats.topCountry.split(' ')[0] : "-", statsX2, statsY2);
-
-      // Özet Kartı (Highlights)
-      drawRoundedRect(ctx, 96, 1170, 888, 550, 40, "rgba(255,255,255,0.05)");
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
-      ctx.stroke();
-
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 38px 'Plus Jakarta Sans', Segoe UI";
-      ctx.fillText("✨ Sezonun Öne Çıkanları", 146, 1250);
-
-      ctx.font = "500 32px 'Plus Jakarta Sans', Segoe UI";
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
       const storyLines = [
-        `Bu yıl tam ${formatInteger(stats.yearKm)} km yol katederek sınırları aştım.`,
+        stats.yearKm > 0
+          ? `Bu yıl tam ${formatInteger(stats.yearKm)} km yol katederek sınırları aştım.`
+          : `Bu yıl ${formatInteger(stats.yearTrips)} seyahat kaydı ile yeni rotalar keşfettim.`,
         `${formatInteger(stats.uniqueCities)} farklı şehirde yeni anılar biriktirdim.`,
-        `${formatInteger(stats.totalDays)} günlük eşsiz bir keşif yolculuğu tamamlandı.`,
-        stats.topCountry ? `Favori rotam: ${stats.topCountry}` : "Yeni maceralar için bavullar hazır!"
+        stats.totalDays > 0
+          ? `${formatInteger(stats.totalDays)} günlük eşsiz bir keşif yolculuğu tamamlandı.`
+          : `${formatInteger(stats.uniqueCountries)} farklı ülkede unutulmaz anlar yaşadım.`,
+        stats.topCountryName
+          ? `Favori rotam: ${stats.topCountryName}${stats.topCountryCount > 1 ? " (" + stats.topCountryCount + " ziyaret)" : ""}`
+          : "Yeni maceralar için bavullar hazır!"
       ];
-      
-      let curY = 1330;
-      storyLines.forEach(line => {
-        curY = drawWrappedLine(ctx, "• " + line, 156, curY, 780, 58) + 72;
-      });
+
+      // Metinlerin karta ve damgaya taşmaması için otomatik boyutlandırma
+      const bulletX = 148;
+      const textX = 182;
+      const startY = 1296;
+      const maxBottomY = cardY + cardH - 36;
+      const stampSafeTopY = stampCy - stampR - 22;
+      const fullTextWidth = 740;
+      const stampSafeWidth = (stampCx - stampR - 24) - textX;
+
+      let chosenLayout = null;
+      const fontCandidates = [
+        { size: 30, lineHeight: 44, itemGap: 24 },
+        { size: 27, lineHeight: 40, itemGap: 20 },
+        { size: 24, lineHeight: 35, itemGap: 16 }
+      ];
+      for (const cfg of fontCandidates) {
+        ctx.font = "500 " + cfg.size + "px " + FONT_SANS;
+        let simY = startY;
+        const laidOut = [];
+        for (const item of storyLines) {
+          const lineMaxW = simY >= stampSafeTopY ? stampSafeWidth : fullTextWidth;
+          const wrapped = wrapCanvasText(ctx, item, lineMaxW);
+          laidOut.push({ y: simY, lines: wrapped });
+          simY += wrapped.length * cfg.lineHeight + cfg.itemGap;
+        }
+        const lastBlock = laidOut[laidOut.length - 1];
+        const finalBaseline = lastBlock ? lastBlock.y + (lastBlock.lines.length - 1) * cfg.lineHeight : startY;
+        chosenLayout = { cfg, laidOut };
+        if (finalBaseline <= maxBottomY) break;
+      }
+
+      if (chosenLayout) {
+        const { cfg, laidOut } = chosenLayout;
+        ctx.font = "500 " + cfg.size + "px " + FONT_SANS;
+        laidOut.forEach(block => {
+          if (block.y > maxBottomY) return;
+          ctx.fillStyle = primaryColor;
+          ctx.fillText("•", bulletX, block.y);
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          block.lines.forEach((ln, idx) => {
+            const ly = block.y + idx * cfg.lineHeight;
+            if (ly <= maxBottomY) {
+              ctx.fillText(ln, textX, ly);
+            }
+          });
+        });
+      }
 
       // Footer
-      ctx.font = "600 24px 'Plus Jakarta Sans', Segoe UI";
-      ctx.fillStyle = "rgba(255,255,255,0.4)";
-      ctx.fillText("My Trace", 136, 1800);
-      ctx.fillText(new Date().toLocaleDateString("tr-TR"), 800, 1800);
+      ctx.save();
+      ctx.font = "600 26px " + FONT_SANS;
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.textAlign = "left";
+      ctx.fillText("My Trace", 136, 1806);
+      ctx.textAlign = "right";
+      ctx.fillText(new Date().toLocaleDateString("tr-TR"), 944, 1806);
+      ctx.restore();
 
-      // Verified Stamp
-      drawPassportStamp(ctx, 880, 1680, 90, "rgba(0,229,255,0.2)", "VERIFIED");
+      const now = new Date();
+      const localDate = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+      const fileName = "my-trace-story-" + selectedYear + "-" + localDate + ".png";
 
-      const dataUrl = canvas.toDataURL("image/png");
-      const fileDate = new Date().toISOString().slice(0, 10);
-      els.storyPreviewImg.src = dataUrl;
-      els.storyPreviewWrap.hidden = false;
-      els.downloadStoryBtn.classList.remove("disabled");
-      els.downloadStoryBtn.href = dataUrl;
-      els.downloadStoryBtn.download = "my-trace-story-" + fileDate + ".png";
+      const applyStoryUrl = (url, isObjectUrl) => {
+        if (currentStoryObjectUrl) {
+          try { URL.revokeObjectURL(currentStoryObjectUrl); } catch {}
+          currentStoryObjectUrl = null;
+        }
+        if (isObjectUrl) currentStoryObjectUrl = url;
+        currentStorySignature = getStoryStatsSignature(selectedYear, stats);
+        els.storyPreviewImg.src = url;
+        els.storyPreviewWrap.hidden = false;
+        els.downloadStoryBtn.classList.remove("disabled");
+        els.downloadStoryBtn.setAttribute("aria-disabled", "false");
+        els.downloadStoryBtn.setAttribute("tabindex", "0");
+        els.downloadStoryBtn.href = url;
+        els.downloadStoryBtn.download = fileName;
+      };
+
+      const blob = await new Promise(resolve => {
+        try {
+          if (typeof canvas.toBlob === "function") {
+            canvas.toBlob(b => resolve(b), "image/png");
+          } else {
+            resolve(null);
+          }
+        } catch {
+          resolve(null);
+        }
+      });
+
+      if (blob) {
+        applyStoryUrl(URL.createObjectURL(blob), true);
+      } else {
+        applyStoryUrl(canvas.toDataURL("image/png"), false);
+      }
     }
 
     function renderFlags() {
@@ -5666,34 +5827,104 @@
       ctx.fill();
     }
 
-    function drawStoryStat(ctx, label, value, x, y) {
-      // Tile background
-      drawRoundedRect(ctx, x, y, 430, 260, 32, "rgba(255,255,255,0.06)");
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(255,255,255,0.5)";
-      ctx.font = "600 26px 'Plus Jakarta Sans', Segoe UI";
-      ctx.fillText(label, x + 34, y + 60);
-      
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 62px 'Plus Jakarta Sans', Segoe UI";
-      drawWrappedLine(ctx, String(value), x + 34, y + 145, 360, 68);
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? (current + " " + word) : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
     }
 
-    function drawPassportHeader(ctx, x, y, w, h, year) {
-      const paper = ctx.createLinearGradient(x, y, x + w, y + h);
-      paper.addColorStop(0, "rgba(236,225,197,0.22)");
-      paper.addColorStop(1, "rgba(201,184,150,0.18)");
-      drawRoundedRect(ctx, x, y, w, h, 28, paper);
+    function fitCanvasLineWithEllipsis(ctx, text, maxWidth) {
+      let s = String(text || "");
+      if (ctx.measureText(s).width <= maxWidth) return s;
+      while (s.length > 1 && ctx.measureText(s + "…").width > maxWidth) {
+        s = s.slice(0, -1);
+      }
+      return s + "…";
+    }
 
-      ctx.strokeStyle = "rgba(255,255,255,.18)";
+    function drawStoryStat(ctx, label, value, x, y, fontFamily) {
+      const font = fontFamily || "'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif";
+      const tileW = 430;
+      const tileH = 250;
+      const padX = 34;
+      const maxWidth = tileW - padX * 2;
+
+      // Tile background
+      drawRoundedRect(ctx, x, y, tileW, tileH, 32, "rgba(255,255,255,0.065)");
+      ctx.strokeStyle = "rgba(255,255,255,0.13)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.62)";
+      ctx.font = "600 26px " + font;
+      ctx.fillText(label, x + padX, y + 60);
+
+      // Değeri kutu içine sığacak şekilde otomatik boyutlandır
+      const textVal = String(value == null || value === "" ? "-" : value);
+      const sizes = [60, 54, 48, 42, 36, 32, 28];
+      let chosenSize = 28;
+      let chosenLines = [textVal];
+
+      for (const size of sizes) {
+        ctx.font = "800 " + size + "px " + font;
+        const lines = wrapCanvasText(ctx, textVal, maxWidth);
+        const allFitWidth = lines.every(ln => ctx.measureText(ln).width <= maxWidth);
+        if (lines.length <= 2 && allFitWidth) {
+          chosenSize = size;
+          chosenLines = lines;
+          break;
+        }
+        chosenSize = size;
+        chosenLines = lines;
+      }
+
+      ctx.font = "800 " + chosenSize + "px " + font;
+      if (chosenLines.length > 2) {
+        chosenLines = [
+          fitCanvasLineWithEllipsis(ctx, chosenLines[0], maxWidth),
+          fitCanvasLineWithEllipsis(ctx, chosenLines.slice(1).join(" "), maxWidth)
+        ];
+      } else {
+        chosenLines = chosenLines.map(ln => fitCanvasLineWithEllipsis(ctx, ln, maxWidth));
+      }
+
+      ctx.fillStyle = "#ffffff";
+      const lineHeight = Math.round(chosenSize * 1.18);
+      if (chosenLines.length === 1) {
+        ctx.fillText(chosenLines[0], x + padX, y + 168);
+      } else {
+        const startY = y + 136;
+        chosenLines.forEach((ln, idx) => {
+          ctx.fillText(ln, x + padX, startY + idx * lineHeight);
+        });
+      }
+    }
+
+    function drawPassportHeader(ctx, x, y, w, h, year, countryCodes) {
+      const paper = ctx.createLinearGradient(x, y, x + w, y + h);
+      paper.addColorStop(0, "rgba(236,225,197,0.20)");
+      paper.addColorStop(1, "rgba(201,184,150,0.14)");
+      drawRoundedRect(ctx, x, y, w, h, 32, paper);
+
+      ctx.strokeStyle = "rgba(255,255,255,.20)";
       ctx.lineWidth = 2;
       const ix = x + 14;
       const iy = y + 14;
       const iw = w - 28;
       const ih = h - 28;
-      const ir = 20;
+      const ir = 22;
       ctx.beginPath();
       ctx.moveTo(ix + ir, iy);
       ctx.arcTo(ix + iw, iy, ix + iw, iy + ih, ir);
@@ -5703,21 +5934,32 @@
       ctx.closePath();
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(255,255,255,.11)";
-      for (let i = 0; i < 7; i += 1) {
-        ctx.fillRect(x + 40, y + 52 + i * 34, w - 80, 2);
+      ctx.fillStyle = "rgba(255,255,255,.07)";
+      for (let i = 0; i < 8; i += 1) {
+        ctx.fillRect(x + 40, y + 54 + i * 38, w - 80, 1.5);
       }
 
-      const stampColor = "rgba(178,53,37,.35)";
-      drawPassportStamp(ctx, x + 130, y + 92, 74, stampColor, "TR");
-      drawPassportStamp(ctx, x + 760, y + 100, 64, "rgba(41,111,171,.32)", "EU");
-      drawPassportStamp(ctx, x + 690, y + 240, 78, "rgba(33,138,118,.28)", "IN");
+      // Damgaları yalnızca sağ tarafa yerleştir (sol başlık alanıyla çakışmaz)
+      const fallbackCodes = ["GO", "FLY", "MAP"];
+      const codes = Array.isArray(countryCodes) && countryCodes.length
+        ? countryCodes.slice(0, 3)
+        : fallbackCodes;
+      const stampSpecs = [
+        { dx: w - 126, dy: 96, r: 54, color: "rgba(235,105,85,0.40)" },
+        { dx: w - 236, dy: 118, r: 44, color: "rgba(97,176,255,0.38)" },
+        { dx: w - 144, dy: 258, r: 60, color: "rgba(56,214,178,0.34)" }
+      ];
+      codes.forEach((code, idx) => {
+        const s = stampSpecs[idx];
+        if (s) drawPassportStamp(ctx, x + s.dx, y + s.dy, s.r, s.color, code);
+      });
 
-      ctx.fillStyle = "rgba(13,38,72,.28)";
-      ctx.font = "700 30px Segoe UI";
-      ctx.fillText("PASSPORT", x + 44, y + 66);
-      ctx.font = "600 20px Segoe UI";
-      ctx.fillText("TRAVEL LOG " + year, x + 44, y + 95);
+      ctx.fillStyle = "rgba(230,242,255,0.48)";
+      ctx.font = "700 24px 'Plus Jakarta Sans', Segoe UI, sans-serif";
+      ctx.fillText("PASSPORT", x + 44, y + 60);
+      ctx.fillStyle = "rgba(230,242,255,0.36)";
+      ctx.font = "600 18px 'Plus Jakarta Sans', Segoe UI, sans-serif";
+      ctx.fillText("TRAVEL LOG " + year, x + 44, y + 88);
     }
 
     function drawPassportStamp(ctx, cx, cy, r, color, code) {
@@ -5734,7 +5976,8 @@
       ctx.arc(0, 0, r - 10, 0, Math.PI * 2);
       ctx.stroke();
       ctx.fillStyle = color;
-      ctx.font = "700 20px Segoe UI";
+      const fontSize = String(code || "").length > 4 ? 18 : 22;
+      ctx.font = "700 " + fontSize + "px 'Plus Jakarta Sans', Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(code, 0, 0);
@@ -5742,21 +5985,12 @@
     }
 
     function drawWrappedLine(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = String(text || "").split(/\s+/).filter(Boolean);
-      if (!words.length) return y;
-      let line = words[0];
-      for (let i = 1; i < words.length; i += 1) {
-        const test = line + " " + words[i];
-        if (ctx.measureText(test).width <= maxWidth) {
-          line = test;
-        } else {
-          ctx.fillText(line, x, y);
-          line = words[i];
-          y += lineHeight;
-        }
-      }
-      ctx.fillText(line, x, y);
-      return y;
+      const lines = wrapCanvasText(ctx, text, maxWidth);
+      if (!lines.length) return y;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, x, y + idx * lineHeight);
+      });
+      return y + (lines.length - 1) * lineHeight;
     }
 
     function drawEquirectFeatures(ctx, features, w, h, styleForFeature) {
