@@ -854,7 +854,7 @@
             <span id="syncDot" class="sync-dot ok"></span>
             <span id="syncText" class="sync-text">Bulut esitlendi (canli). · 56 kayıt</span>
           </div>
-          <div id="authHelpText" style="margin-top:4px; font-size:9px; color:rgba(255,255,255,0.4); text-align:center;">Tüm verileriniz bulutta güvenle saklanır.</div>
+          <div id="authProfileHint" style="margin-top:4px; font-size:9px; color:rgba(255,255,255,0.4); text-align:center;">Tüm verileriniz bulutta güvenle saklanır.</div>
             <div id="homeSettingRow" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08); text-align:left; position:relative;">
               <label style="font-size:9px; color:rgba(255,255,255,0.4); display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px;">Ev Şehriniz (Merkez)</label>
               <div style="display:flex; gap:6px;">
@@ -1130,10 +1130,6 @@
           <button id="saveBtn" class="save-btn" type="submit">Kaydet</button>
         </form>
       </article>
-    </section>
-
-    <section id="exploreScreen" class="screen">
-      <div id="exploreMap"></div>
     </section>
 
     <section id="summaryScreen" class="screen">
@@ -2177,20 +2173,13 @@
         });
       }
       
-      const openJourneyBtn = document.getElementById("openJourneyMapBtn");
-      if (openJourneyBtn) openJourneyBtn.addEventListener("click", () => {
-        document.getElementById("journeyMapModal").classList.add("open");
-        renderJourneyMap(null);
-      });
-      const closeJourneyBtn = document.getElementById("closeJourneyMapBtn");
-      if (closeJourneyBtn) closeJourneyBtn.addEventListener("click", () => document.getElementById("journeyMapModal").classList.remove("open"));
-
-      // Journey Map Legend Listeners
-      document.querySelectorAll('.map-legend input').forEach(input => {
-        input.addEventListener('change', () => {
-          renderJourneyMap();
+      if (els.timelineContainer) {
+        els.timelineContainer.addEventListener("click", e => {
+          const card = e.target.closest(".country-reel-card[data-country-code]");
+          if (!card) return;
+          openCountryScreen(card.dataset.countryCode || "", card.dataset.countryName || "");
         });
-      });
+      }
     }
 
     function updateStarRatingUI(inputId, val) {
@@ -3476,13 +3465,17 @@
     }
 
     async function loadInlineFriendMap(friendUid) {
+      if (!firebaseDb || !friendUid) return;
       const loader = document.getElementById('inlineMapLoading');
       if (loader) loader.innerHTML = '<div class="spinner" style="border-color:rgba(255,255,255,0.1); border-top-color:var(--primary); width:24px; height:24px;"></div>';
       
       try {
-        const friendRecs = await db.collection("records").where("uid", "==", friendUid).where("isPublic", "==", true).get();
+        const friendRecs = await firebaseDb.collection("users").doc(friendUid).collection("records").get();
         const docs = [];
-        friendRecs.forEach(d => docs.push(d.data()));
+        friendRecs.forEach(d => {
+          const data = { id: d.id, ...(d.data() || {}) };
+          if (data.isPublic !== false) docs.push(data);
+        });
         
         if (loader) loader.remove();
         
@@ -3497,17 +3490,16 @@
           maxZoom: 18
         }).addTo(map);
         
-        const valid = docs.filter(r => r.lat && r.lng).sort((a,b) => new Date(a.date) - new Date(b.date));
+        const valid = docs.filter(r => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lng))).sort((a,b) => new Date(a.date || 0) - new Date(b.date || 0));
         if (valid.length > 0) {
-           const pts = valid.map(r => [r.lat, r.lng]);
+           const pts = valid.map(r => [Number(r.lat), Number(r.lng)]);
            valid.forEach(r => {
-             L.circleMarker([r.lat, r.lng], { radius:4, color:'var(--primary)', fillColor:'var(--primary)', fillOpacity:0.8 }).addTo(map);
+             L.circleMarker([Number(r.lat), Number(r.lng)], { radius:4, color:'var(--primary)', fillColor:'var(--primary)', fillOpacity:0.8 }).addTo(map);
            });
            if (valid.length > 1) {
              for (let i=0; i<valid.length-1; i++) {
-               const start = [valid[i].lat, valid[i].lng];
-               const end = [valid[i+1].lat, valid[i+1].lng];
-               // Kavisli cizgi (basit polyline simdilik, daha kompleks curve icin kütüphane gerekir ama Leaflet polyline da is gorur)
+               const start = [Number(valid[i].lat), Number(valid[i].lng)];
+               const end = [Number(valid[i+1].lat), Number(valid[i+1].lng)];
                L.polyline([start, end], { color:'var(--primary)', weight:1.5, opacity:0.4, dashArray:'5, 10' }).addTo(map);
              }
            }
@@ -3520,13 +3512,15 @@
     }
 
     window.openFriendJourneyMap = async function(friendUid) {
-      if (!friendUid) return;
+      if (!firebaseDb || !friendUid) return;
       try {
-        const friendRecs = await db.collection("records").where("uid", "==", friendUid).where("isPublic", "==", true).get();
+        const friendRecs = await firebaseDb.collection("users").doc(friendUid).collection("records").get();
         const docs = [];
         friendRecs.forEach(d => {
-          const data = d.data();
-          if (data.lat && data.lng) docs.push(data);
+          const data = { id: d.id, ...(d.data() || {}) };
+          if (data.isPublic !== false && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lng))) {
+            docs.push(data);
+          }
         });
         
         if (docs.length === 0) {
@@ -4225,32 +4219,11 @@
         if (!incoming.length) throw new Error("Iceride kayit bulunamadi.");
 
         const seenIds = new Set();
-        const normalized = incoming.map(item => {
+        const normalized = normalizeRecordsArray(incoming).map(item => {
           let nid = item.id;
           if (!nid || seenIds.has(nid)) nid = crypto.randomUUID();
           seenIds.add(nid);
-          return {
-            id: nid,
-            city: String(item.city || "").trim(),
-            country: String(item.country || "").trim(),
-            countryCode: String(item.countryCode || "").toLowerCase(),
-            lat: Number(item.lat),
-            lng: Number(item.lng),
-            status: ["visited", "planned", "again"].includes(item.status) ? item.status : "visited",
-            date: item.date || "",
-            ratingOverall: normalizeScore(item.ratingOverall),
-            ratingFood: normalizeScore(item.ratingFood),
-            ratingTransport: normalizeScore(item.ratingTransport),
-            ratingSafety: normalizeScore(item.ratingSafety),
-            ratingAccommodation: normalizeScore(item.ratingAccommodation),
-            budget: normalizeMoney(item.budget),
-            currency: normalizeCurrency(item.currency),
-            tripDays: normalizeDays(item.tripDays),
-            photos: normalizePhotos(item.photos),
-            tags: Array.isArray(item.tags) ? item.tags : [],
-            note: String(item.note || ""),
-            createdAt: item.createdAt || new Date().toISOString()
-          };
+          return { ...item, id: nid };
         }).filter(item => item.city && item.country && Number.isFinite(item.lat) && Number.isFinite(item.lng));
 
         if (!normalized.length) throw new Error("Gecerli kayit yok.");
@@ -4426,10 +4399,17 @@
       if (!data.length) throw new Error("Sehir bulunamadi. Bilgiyi kontrol edin.");
       const top = data[0];
       const addr = top.address || {};
-      const resolvedCity = addr.city || addr.town || addr.village || addr.municipality || city;
+      const resolvedCity = addr.city || addr.town || addr.village || addr.municipality || addr.suburb || city;
       const resolvedCountry = addr.country || country || "";
-      const code = top.address && top.address.country_code ? String(top.address.country_code).toLowerCase() : "";
-      return { lat: Number(top.lat), lng: Number(top.lon), countryCode: code, city: resolvedCity, country: resolvedCountry };
+      const code = addr.country_code ? String(addr.country_code).toLowerCase() : "";
+      return {
+        lat: Number(top.lat),
+        lng: Number(top.lon),
+        countryCode: code,
+        country_code: code,
+        city: resolvedCity,
+        country: resolvedCountry
+      };
     }
 
     async function onRecordAction(event) {
@@ -5442,6 +5422,7 @@
       if (!canGenerate || (currentReelSignature && currentReelSignature !== nextSignature)) {
         resetReelPreview();
       }
+      renderAchievements();
       renderTimeline();
     }
 
@@ -7703,8 +7684,8 @@
       road: { title: 'Yol Savaşçısı', desc: 'Toplamda 5.000 km yol kat ederek mesafeleri dize getir.', icon: '🏎️' },
       photo: { title: 'Fotoğrafçı', icon: '📷', desc: 'Anılarını ölümsüzleştir! En az 20 fotoğraf yükle.' },
       food: { title: 'Gurme Gezgin', icon: '🍔', desc: 'Lezzet duraklarını unutma! 5 şehre yemek için tam puan ver.' },
-      planner: { title: 'Planlama Ustası', icon: '📅', desc: 'Geleceği düşün! En az 5 planlanmış rota oluştur.' },
-      museum: { title: 'Müze Meraklısı', icon: '🏛️', desc: 'Kültür ve tarih dolu bir yolculuk. Notlarında en az 3 müze geçmeli.' },
+      planner: { title: 'Planlama Ustası', icon: '📅', desc: 'Geleceği düşün! En az 3 planlanmış rota oluştur.' },
+      museum: { title: 'Müze Meraklısı', icon: '🏛️', desc: 'Kültür ve tarih dolu bir yolculuk. En az 3 şehirde Müze etiketi veya müze notu ekle.' },
       explorer: { title: 'Kaptan', icon: '👨‍✈️', desc: 'Gerçek bir kaptan gibi! Toplam 15 seyahat kaydına ulaş.' }
     };
 
@@ -7716,14 +7697,49 @@
       sightseeing: { icon: '🏙️', title: 'Şehir Gezisi' }
     };
 
+    function calculateTotalTravelledKm(travelledList) {
+      const list = Array.isArray(travelledList) ? travelledList : [];
+      if (!list.length) return 0;
+      const recordMap = new Map(records.map(r => [r.id, r]));
+      let directKm = 0;
+      let hasExplicitRoutes = false;
+
+      list.forEach(item => {
+        if (!Number.isFinite(item.lat) || !Number.isFinite(item.lng)) return;
+        getRecordVisits(item).forEach(visit => {
+          let start = null;
+          if (visit.arrivalFrom === "_home" && Array.isArray(HOME_COORDS) && HOME_COORDS.length >= 2) {
+            start = HOME_COORDS;
+          } else if (visit.arrivalFrom) {
+            const src = recordMap.get(visit.arrivalFrom);
+            if (src && Number.isFinite(src.lat) && Number.isFinite(src.lng)) {
+              start = [src.lat, src.lng];
+            }
+          }
+          if (start && Number.isFinite(start[0]) && Number.isFinite(start[1])) {
+            hasExplicitRoutes = true;
+            directKm += haversineKm(start[0], start[1], item.lat, item.lng);
+          }
+        });
+      });
+
+      if (hasExplicitRoutes) return Math.round(directKm);
+      const sortedByDate = [...list].sort((a, b) => getRecordTime(a) - getRecordTime(b));
+      return Math.round(calculateRouteKm(sortedByDate));
+    }
+
     function renderAchievements() {
       if (!els.achievementsGrid) return;
       const travelled = records.filter(item => isTravelled(item.status));
-      const countries = new Set(travelled.map(r => r.country).filter(Boolean));
-      const cities = new Set(travelled.map(r => r.city).filter(Boolean));
-      const totalKm = calculateRouteKm(travelled);
+      const countries = new Set(travelled.map(r => (r.countryCode || "").trim().toLowerCase() || normalizeKey(r.country)).filter(Boolean));
+      const cities = new Set(travelled.map(r => normalizeKey(r.city) + "|" + normalizeKey(r.country)).filter(v => v !== "|"));
+      const totalKm = calculateTotalTravelledKm(travelled);
       const totalPhotos = records.reduce((acc, r) => acc + (r.photos ? r.photos.length : 0), 0);
       const highRatedFood = travelled.filter(r => r.ratingFood === 5).length;
+      const museumCount = travelled.filter(r =>
+        (Array.isArray(r.tags) && r.tags.includes('museum')) ||
+        /müze|muze|museum/i.test(String(r.note || ""))
+      ).length;
 
       const badges = [
         { id: 'world', unlocked: countries.size >= 5 },
@@ -7732,7 +7748,7 @@
         { id: 'photo', unlocked: totalPhotos >= 20 },
         { id: 'food', unlocked: highRatedFood >= 5 },
         { id: 'planner', unlocked: records.filter(r => r.status === 'planned').length >= 3 },
-        { id: 'museum', unlocked: travelled.filter(r => r.tags && r.tags.includes('museum')).length >= 3 },
+        { id: 'museum', unlocked: museumCount >= 3 },
         { id: 'explorer', unlocked: travelled.length >= 15 }
       ];
 
@@ -7817,7 +7833,7 @@
         const needsWiki = !group.photo && !cachedWiki;
 
         return `
-          <div class="country-reel-card" onclick="openCountryScreen('${group.code}','${esc(group.name)}')">
+          <div class="country-reel-card" data-country-code="${esc(group.code)}" data-country-name="${esc(group.name)}">
             <div class="reel-bg"><img src="${esc(bgPhoto)}" loading="lazy" alt="" data-tl-wiki="${needsWiki ? idx : ""}" onerror="this.onerror=null;this.src='./hero-default.jpg'"></div>
             <div class="reel-flag"><img src="https://flagcdn.com/w80/${group.code}.png" alt=""></div>
             <div class="reel-overlay">
@@ -7889,7 +7905,7 @@
       const stats = [
         { label: 'En Kuzey', val: north ? north.city : '-' },
         { label: 'En Güney', val: south ? south.city : '-' },
-        { label: 'Uzaklık', val: calculateRouteKm(travelled).toLocaleString() + ' km' },
+        { label: 'Uzaklık', val: formatInteger(calculateTotalTravelledKm(travelled)) + ' km' },
         { label: 'Ülke Skoru', val: countries.size + '/195' }
       ];
 
@@ -7899,25 +7915,6 @@
           <strong>${esc(s.val)}</strong>
         </div>
       `).join('');
-    }
-
-    async function geocode(query) {
-      const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&q=" + encodeURIComponent(query);
-      try {
-        const r = await fetch(url);
-        const d = await r.json();
-        if (d && d.length > 0) {
-          const first = d[0];
-          return {
-            lat: parseFloat(first.lat),
-            lng: parseFloat(first.lon),
-            city: first.address.city || first.address.town || first.address.village || first.address.suburb,
-            country: first.address.country,
-            country_code: first.address.country_code
-          };
-        }
-      } catch (e) { console.error("Geocode error:", e); }
-      return null;
     }
 
     let homeCityTimer = null;
@@ -8167,7 +8164,10 @@
       }
     }
 
+    let proEventsBound = false;
     function bindProEvents() {
+      if (proEventsBound) return;
+      proEventsBound = true;
       if (els.openJourneyMapBtn) {
         els.openJourneyMapBtn.addEventListener('click', () => {
           els.journeyMapModal.classList.add('open');
@@ -8242,8 +8242,13 @@
       return d.innerHTML;
     }
 
-    // Initialize
-    bindProEvents();
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(err => {
+          console.warn("Service Worker kaydi basarisiz:", err);
+        });
+      });
+    }
   </script>
 
 </body>
