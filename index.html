@@ -5935,41 +5935,31 @@
       const bctx = bg.getContext("2d");
       if (!bctx) return bg;
 
+      // Luks derin lacivert / kadife pasaport studyo arka plani
       const g = bctx.createLinearGradient(0, 0, 1080, 1920);
-      g.addColorStop(0, "#051224");
-      g.addColorStop(0.32, "#0c2342");
-      g.addColorStop(0.7, "#163f6d");
-      g.addColorStop(1, "#1b5582");
+      g.addColorStop(0, "#070c16");
+      g.addColorStop(0.45, "#0d182c");
+      g.addColorStop(1, "#080f1d");
       bctx.fillStyle = g;
       bctx.fillRect(0, 0, 1080, 1920);
 
-      // Dekoratif izgaralar
-      bctx.strokeStyle = "rgba(255,255,255,0.032)";
-      bctx.lineWidth = 1;
-      for (let i = 0; i < 1080; i += 80) {
-        bctx.beginPath(); bctx.moveTo(i, 0); bctx.lineTo(i, 1920); bctx.stroke();
-      }
-      for (let i = 0; i < 1920; i += 80) {
-        bctx.beginPath(); bctx.moveTo(0, i); bctx.lineTo(1080, i); bctx.stroke();
-      }
-
-      // Yumusak radyal isiklar
-      const orb1 = bctx.createRadialGradient(930, 240, 20, 930, 240, 460);
-      orb1.addColorStop(0, "rgba(0,212,255,0.16)");
-      orb1.addColorStop(1, "rgba(0,212,255,0)");
+      // Yumusak altin & safir ortam isiklari
+      const orb1 = bctx.createRadialGradient(880, 260, 20, 880, 260, 540);
+      orb1.addColorStop(0, "rgba(229,193,123,0.13)");
+      orb1.addColorStop(1, "rgba(229,193,123,0)");
       bctx.fillStyle = orb1;
       bctx.fillRect(0, 0, 1080, 1920);
 
-      const orb2 = bctx.createRadialGradient(140, 1660, 20, 140, 1660, 520);
-      orb2.addColorStop(0, "rgba(124,92,255,0.18)");
-      orb2.addColorStop(1, "rgba(124,92,255,0)");
+      const orb2 = bctx.createRadialGradient(180, 1620, 20, 180, 1620, 560);
+      orb2.addColorStop(0, "rgba(64,132,208,0.14)");
+      orb2.addColorStop(1, "rgba(64,132,208,0)");
       bctx.fillStyle = orb2;
       bctx.fillRect(0, 0, 1080, 1920);
 
-      // Ana cam cerceve
-      drawRoundedRect(bctx, 40, 40, 1000, 1840, 56, "rgba(255,255,255,0.024)");
-      bctx.strokeStyle = "rgba(255,255,255,0.12)";
-      bctx.lineWidth = 2;
+      // Ince altin dis cerceve
+      drawRoundedRect(bctx, 34, 34, 1012, 1852, 52, "rgba(255,255,255,0.014)");
+      bctx.strokeStyle = "rgba(229,193,123,0.18)";
+      bctx.lineWidth = 1.8;
       bctx.stroke();
 
       return bg;
@@ -5977,24 +5967,24 @@
 
     function drawReelProgressBars(ctx, t) {
       const segs = [
-        [0, 0.32],
-        [0.32, 0.56],
-        [0.56, 0.80],
-        [0.80, 1.0]
+        [0, 0.24],
+        [0.24, 0.65],
+        [0.65, 0.84],
+        [0.84, 1.0]
       ];
       const totalW = 888;
       const gap = 14;
       const segW = (totalW - gap * (segs.length - 1)) / segs.length;
       const startX = 96;
-      const y = 78;
-      const h = 7;
+      const y = 74;
+      const h = 6;
 
       segs.forEach(([s, e], idx) => {
         const x = startX + idx * (segW + gap);
-        drawRoundedRect(ctx, x, y, segW, h, 4, "rgba(255,255,255,0.18)");
+        drawRoundedRect(ctx, x, y, segW, h, 3, "rgba(255,255,255,0.16)");
         const fillRatio = reelClamp01((t - s) / (e - s));
         if (fillRatio > 0) {
-          drawRoundedRect(ctx, x, y, Math.max(8, segW * fillRatio), h, 4, "#00d4ff");
+          drawRoundedRect(ctx, x, y, Math.max(8, segW * fillRatio), h, 3, "#e5c17b");
         }
       });
     }
@@ -6261,899 +6251,1032 @@
       ctx.restore();
     }
 
-    function buildReelShowcaseLegs(stats, homePt) {
-      const homeCode = (homePt.countryCode || "TR").toUpperCase();
-      const validStops = (stats && Array.isArray(stats.yearStops) ? stats.yearStops : [])
-        .filter(s => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng)) && !(Math.abs(Number(s.lat)) < 0.001 && Math.abs(Number(s.lng)) < 0.001))
-        .map(s => ({
-          lat: Number(s.lat),
-          lng: Number(s.lng),
-          city: (s.city || s.country || s.countryCode || "").trim(),
-          country: (s.country || "").trim(),
-          countryCode: (s.countryCode || "").trim().toUpperCase(),
-          date: s.date || "",
-          isHome: false
+    // ===== CANLI PASAPORT & VIZE DAMGALARI REELS MOTORU =====
+    function buildPassportStampItems(stats) {
+      const countries = Array.isArray(stats && stats.yearCountries) ? stats.yearCountries : [];
+      const stops = Array.isArray(stats && stats.yearStops) ? stats.yearStops : [];
+
+      // Birden fazla ulke varsa her benzersiz ulke icin 1 damga; tek ulke varsa sehir damgalari
+      if (countries.length >= 2) {
+        return countries.slice(0, 8).map(c => ({
+          title: (c.country || c.countryCode || "ROTA").toLocaleUpperCase("tr-TR"),
+          subtitle: c.citiesPreview ? c.citiesPreview.split(",")[0].trim() : "",
+          countryCode: (c.countryCode || "").toUpperCase(),
+          date: c.date || "",
+          extraCount: Math.max(0, countries.length - 8)
         }));
-
-      const isHomeStop = (s) => {
-        if (s.countryCode) return s.countryCode === homeCode;
-        const cLower = (s.country || "").toLocaleLowerCase("tr-TR");
-        return homeCode === "TR" && (cLower.includes("türkiye") || cLower.includes("turkiye") || cLower === "turkey");
-      };
-      const foreignStops = validStops.filter(s => !isHomeStop(s));
-      const selectedWaypoints = [];
-
-      if (foreignStops.length > 0) {
-        // Yurt disi ulkeler varsa: her farkli ulkeden kronolojik ana duragi al (tek ulkede git-gel yapma!)
-        const seenCountries = new Set();
-        const extraForeign = [];
-        foreignStops.forEach(s => {
-          const cKey = s.countryCode || s.country.toLocaleLowerCase("tr-TR");
-          if (!seenCountries.has(cKey)) {
-            seenCountries.add(cKey);
-            selectedWaypoints.push(s);
-          } else {
-            extraForeign.push(s);
-          }
-        });
-        // Sadece 1 yabanci ulkeye gidilmisse o ulkedeki uzak sehirleri de kronolojik sirada goster
-        if (seenCountries.size === 1 && extraForeign.length > 0) {
-          for (const ex of extraForeign) {
-            if (selectedWaypoints.length >= 6) break;
-            const farEnough = selectedWaypoints.every(w => Math.hypot(w.lat - ex.lat, w.lng - ex.lng) > 1.0);
-            if (farEnough) selectedWaypoints.push(ex);
-          }
-        }
-      } else {
-        // Sadece yurt ici seyahat varsa: birbirine cok yakin olmayan benzersiz sehirleri sirala
-        validStops.forEach(s => {
-          if (selectedWaypoints.length >= 7) return;
-          const tooCloseToHome = Math.hypot(s.lat - homePt.lat, s.lng - homePt.lng) < 0.35;
-          const tooCloseToPrev = selectedWaypoints.some(w => Math.hypot(w.lat - s.lat, w.lng - s.lng) < 0.45);
-          if (!tooCloseToHome && !tooCloseToPrev) {
-            selectedWaypoints.push(s);
-          }
-        });
       }
-
-      const capped = selectedWaypoints.slice(0, 8);
-      if (!capped.length) {
-        const fallbackCode = (stats && Array.isArray(stats.yearCountryCodes) && stats.yearCountryCodes[0]) || homeCode;
+      if (stops.length > 0) {
+        return stops.slice(0, 8).map(s => ({
+          title: (s.city || s.country || "DURAK").toLocaleUpperCase("tr-TR"),
+          subtitle: s.country || "",
+          countryCode: (s.countryCode || "").toUpperCase(),
+          date: s.date || "",
+          extraCount: Math.max(0, stops.length - 8)
+        }));
+      }
+      if (countries.length === 1) {
+        const c = countries[0];
         return [{
-          from: homePt,
-          to: { lat: Math.min(58, homePt.lat + 8), lng: homePt.lng - 16, city: (stats && stats.topCountryName) || "Keşif", countryCode: fallbackCode, isHome: false }
+          title: (c.country || "ROTA").toLocaleUpperCase("tr-TR"),
+          subtitle: c.citiesPreview || "",
+          countryCode: (c.countryCode || "").toUpperCase(),
+          date: c.date || "",
+          extraCount: 0
         }];
       }
-
-      // Ev konumundan baslayip tum ulke/sehirleri tek kesintisiz akista bagla (geri sicrama yok)
-      const chain = [homePt, ...capped];
-      const legs = [];
-      for (let i = 0; i < chain.length - 1; i += 1) {
-        const a = chain[i], b = chain[i + 1];
-        if (Math.hypot(a.lat - b.lat, a.lng - b.lng) > 0.05) {
-          legs.push({ from: a, to: b });
-        }
-      }
-      return legs.length ? legs : [{ from: homePt, to: capped[0] }];
+      return [{
+        title: "KEŞİF",
+        subtitle: "MY TRACE",
+        countryCode: String(HOME_COUNTRY_CODE || "TR").toUpperCase(),
+        date: "",
+        extraCount: 0
+      }];
     }
 
-    function drawReelFlightRoute(ctx, progress, stats, mapCanvas, flagMap, selectedYear, fontSans) {
-      const p = reelClamp01(progress);
-      const boxX = 64, boxY = 516, boxW = 952, boxH = 910;
-      const homeLat = (Array.isArray(HOME_COORDS) && Number.isFinite(Number(HOME_COORDS[0]))) ? Number(HOME_COORDS[0]) : 41.0082;
-      const homeLng = (Array.isArray(HOME_COORDS) && Number.isFinite(Number(HOME_COORDS[1]))) ? Number(HOME_COORDS[1]) : 28.9784;
-      const homeCode = String(HOME_COUNTRY_CODE || "TR").trim().toUpperCase();
-      const homeCity = (typeof HOME_CITY_NAME === "string" && HOME_CITY_NAME.trim()) ? HOME_CITY_NAME.trim() : homeCode;
-      const homePt = { lat: homeLat, lng: homeLng, city: homeCity, countryCode: homeCode, isHome: true };
+    function createPassportPageCache(selectedYear, stats, mapCanvas, fontSans) {
+      const pw = 948, ph = 1580;
+      const page = document.createElement("canvas");
+      page.width = pw;
+      page.height = ph;
+      const pctx = page.getContext("2d");
+      if (!pctx) return page;
 
-      // Ulke oncelikli, kesintisiz ve git-gelsiz ucus ayaklarini olustur
-      const rawLegs = buildReelShowcaseLegs(stats, homePt);
+      // 1. Krem/fildisi guvenlikli pasaport kagidi gradyani
+      const paperGrad = pctx.createLinearGradient(0, 0, pw, ph);
+      paperGrad.addColorStop(0, "#f8f1e4");
+      paperGrad.addColorStop(0.55, "#f1e6d2");
+      paperGrad.addColorStop(1, "#e7d8be");
+      drawRoundedRect(pctx, 0, 0, pw, ph, 38, paperGrad);
 
-      // Tum noktalari harita.png (1600x1135) uzayina projekte et
-      const mapLegs = rawLegs.map(leg => {
-        const a = projectLatLngToHarita(leg.from.lat, leg.from.lng);
-        const b = projectLatLngToHarita(leg.to.lat, leg.to.lng);
-        const dist = Math.hypot(b.x - a.x, b.y - a.y);
-        const arch = Math.min(165, Math.max(28, dist * 0.26));
-        return {
-          from: leg.from,
-          to: leg.to,
-          a,
-          b,
-          ctrl: { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - arch }
-        };
-      });
+      pctx.save();
+      pctx.beginPath();
+      const r = 38;
+      pctx.moveTo(r, 0);
+      pctx.arcTo(pw, 0, pw, ph, r);
+      pctx.arcTo(pw, ph, 0, ph, r);
+      pctx.arcTo(0, ph, 0, 0, r);
+      pctx.arcTo(0, 0, pw, 0, r);
+      pctx.closePath();
+      pctx.clip();
 
-      // Haritadaki benzersiz dugumler ve ulasilma zamani (reachT)
-      const totalLegs = mapLegs.length;
-      const mapNodes = [];
-      const addNode = (pt, meta, reachT, isHomeFlag) => {
-        const existing = mapNodes.find(n => Math.hypot(n.x - pt.x, n.y - pt.y) < 10);
-        if (existing) {
-          existing.reachT = Math.min(existing.reachT, reachT);
-          if (isHomeFlag) existing.isHome = true;
-          return;
+      // 2. Sol cilt (book spine) golgesi
+      const spineGrad = pctx.createLinearGradient(0, 0, 74, 0);
+      spineGrad.addColorStop(0, "rgba(25,18,8,0.28)");
+      spineGrad.addColorStop(0.45, "rgba(25,18,8,0.08)");
+      spineGrad.addColorStop(1, "rgba(25,18,8,0)");
+      pctx.fillStyle = spineGrad;
+      pctx.fillRect(0, 0, 74, ph);
+
+      // 3. Gercek pasaport guilloche guvenlik dalgalari
+      pctx.lineWidth = 1.2;
+      for (let row = 0; row < 28; row += 1) {
+        const baseY = 120 + row * 48;
+        pctx.strokeStyle = row % 2 === 0 ? "rgba(38,86,130,0.075)" : "rgba(176,128,52,0.085)";
+        pctx.beginPath();
+        for (let x = 36; x <= pw - 36; x += 14) {
+          const wave = Math.sin(x * 0.018 + row * 0.65) * 12 + Math.cos(x * 0.042 - row) * 4;
+          if (x === 36) pctx.moveTo(x, baseY + wave);
+          else pctx.lineTo(x, baseY + wave);
         }
-        mapNodes.push({
-          x: pt.x,
-          y: pt.y,
-          city: meta.city || meta.country || meta.countryCode || "",
-          countryCode: (meta.countryCode || "").toUpperCase(),
-          reachT,
-          isHome: Boolean(isHomeFlag)
-        });
-      };
-
-      mapLegs.forEach((leg, idx) => {
-        addNode(leg.a, leg.from, idx / totalLegs, leg.from.isHome);
-        addNode(leg.b, leg.to, (idx + 1) / totalLegs, leg.to.isHome);
-      });
-
-      // Akilli kamera kadraji: tum ziyaret edilen ulkeleri ve cevre kitalari net goster (asiri zoom yapma!)
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      mapLegs.forEach(leg => {
-        [leg.a, leg.b, leg.ctrl].forEach(pt => {
-          if (pt.x < minX) minX = pt.x;
-          if (pt.x > maxX) maxX = pt.x;
-          if (pt.y < minY) minY = pt.y;
-          if (pt.y > maxY) maxY = pt.y;
-        });
-      });
-
-      const spanW = Math.max(540, (maxX - minX) * 1.42);
-      const spanH = Math.max(460, (maxY - minY) * 1.52);
-      const fitWorldScale = Math.max(boxW / REEL_MAP_W, boxH / REEL_MAP_H);
-      const rawTargetScale = Math.min(boxW / spanW, boxH / spanH);
-      const targetScale = Math.max(fitWorldScale, Math.min(1.75, rawTargetScale));
-      const startScale = Math.max(fitWorldScale, targetScale * 0.86);
-      const camZoomP = reelEaseOutCubic(Math.min(1, p * 1.15));
-      const camScale = startScale + (targetScale - startScale) * camZoomP;
-
-      // Aktif ucus noktasi
-      const exactLegPos = p * totalLegs;
-      const activeLegIdx = Math.min(totalLegs - 1, Math.floor(exactLegPos));
-      const activeLegU = p >= 1 ? 1 : reelClamp01(exactLegPos - activeLegIdx);
-      const activeLeg = mapLegs[activeLegIdx];
-      const evalQuad = (seg, u) => {
-        const omt = 1 - u;
-        return {
-          x: omt * omt * seg.a.x + 2 * omt * u * seg.ctrl.x + u * u * seg.b.x,
-          y: omt * omt * seg.a.y + 2 * omt * u * seg.ctrl.y + u * u * seg.b.y
-        };
-      };
-      const planeMapPt = evalQuad(activeLeg, activeLegU);
-
-      const baseCx = (minX + maxX) / 2;
-      const baseCy = (minY + maxY) / 2;
-      let camCx = baseCx + (planeMapPt.x - baseCx) * 0.10;
-      let camCy = baseCy + (planeMapPt.y - baseCy) * 0.10;
-
-      // Harita kenarlari disina tasmamasi icin kamera merkezini sinirla
-      const halfViewW = (boxW / 2) / camScale;
-      const halfViewH = (boxH / 2) / camScale;
-      if (halfViewW < REEL_MAP_W / 2) {
-        camCx = Math.max(halfViewW, Math.min(REEL_MAP_W - halfViewW, camCx));
-      } else {
-        camCx = REEL_MAP_W / 2;
-      }
-      if (halfViewH < REEL_MAP_H / 2) {
-        camCy = Math.max(halfViewH, Math.min(REEL_MAP_H - halfViewH, camCy));
-      } else {
-        camCy = REEL_MAP_H / 2;
+        pctx.stroke();
       }
 
-      const toScreen = (mx, my) => ({
-        x: boxX + boxW / 2 + (mx - camCx) * camScale,
-        y: boxY + boxH / 2 + (my - camCy) * camScale
-      });
-
-      ctx.save();
-      // Ana harita sahne karti
-      const oceanGrad = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
-      oceanGrad.addColorStop(0, "rgba(5,20,42,0.88)");
-      oceanGrad.addColorStop(0.55, "rgba(7,27,54,0.86)");
-      oceanGrad.addColorStop(1, "rgba(5,18,38,0.92)");
-      drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 40, oceanGrad);
-      ctx.strokeStyle = "rgba(0,229,255,0.28)";
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      // Harita viewport kirpma alani
-      ctx.save();
-      ctx.beginPath();
-      const r = 40;
-      ctx.moveTo(boxX + r, boxY);
-      ctx.arcTo(boxX + boxW, boxY, boxX + boxW, boxY + boxH, r);
-      ctx.arcTo(boxX + boxW, boxY + boxH, boxX, boxY + boxH, r);
-      ctx.arcTo(boxX, boxY + boxH, boxX, boxY, r);
-      ctx.arcTo(boxX, boxY, boxX + boxW, boxY, r);
-      ctx.closePath();
-      ctx.clip();
-
-      // Arka planda enlem/boylam radar izgarasi
-      ctx.strokeStyle = "rgba(0,229,255,0.065)";
-      ctx.lineWidth = 1.2;
-      for (let lng = -150; lng <= 150; lng += 30) {
-        const topP = toScreen(projectLatLngToHarita(75, lng).x, 0);
-        ctx.beginPath();
-        ctx.moveTo(topP.x, boxY);
-        ctx.lineTo(topP.x, boxY + boxH);
-        ctx.stroke();
-      }
-      for (let lat = -45; lat <= 75; lat += 20) {
-        const rowP = toScreen(0, projectLatLngToHarita(lat, 0).y);
-        ctx.beginPath();
-        ctx.moveTo(boxX, rowP.y);
-        ctx.lineTo(boxX + boxW, rowP.y);
-        ctx.stroke();
-      }
-
-      // 1. GERCEK DUNYA HARITASI (harita.png karanlik neon katmani)
+      // 4. Orta pusula / rozet filigrani + hafif dunya haritasi filigrani
       if (mapCanvas) {
-        ctx.save();
-        ctx.translate(boxX + boxW / 2, boxY + boxH / 2);
-        ctx.scale(camScale, camScale);
-        ctx.translate(-camCx, -camCy);
-        ctx.drawImage(mapCanvas, 0, 0, REEL_MAP_W, REEL_MAP_H);
-        ctx.restore();
+        pctx.save();
+        pctx.globalAlpha = 0.095;
+        const mw = pw - 80;
+        const mh = mw * (REEL_MAP_H / REEL_MAP_W);
+        pctx.drawImage(mapCanvas, 40, (ph - mh) / 2 - 20, mw, mh);
+        pctx.restore();
       }
-
-      // 2. Tum yilin kesikli hayalet ucus yaylari
-      ctx.save();
-      ctx.strokeStyle = "rgba(0,212,255,0.22)";
-      ctx.lineWidth = 2.8;
-      ctx.setLineDash([10, 10]);
-      mapLegs.forEach(leg => {
-        const sa = toScreen(leg.a.x, leg.a.y);
-        const sc = toScreen(leg.ctrl.x, leg.ctrl.y);
-        const sb = toScreen(leg.b.x, leg.b.y);
-        ctx.beginPath();
-        ctx.moveTo(sa.x, sa.y);
-        ctx.quadraticCurveTo(sc.x, sc.y, sb.x, sb.y);
-        ctx.stroke();
-      });
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      // 3. Tamamlanan + aktif parlayan neon rota izleri
-      const drawGlowingArc = (leg, maxU) => {
-        const steps = 32;
-        const limit = Math.max(1, Math.round(steps * reelClamp01(maxU)));
-        const pts = [];
-        for (let s = 0; s <= limit; s += 1) {
-          const u = (s / steps);
-          if (u > maxU + 0.001) break;
-          const mp = evalQuad(leg, Math.min(u, maxU));
-          pts.push(toScreen(mp.x, mp.y));
-        }
-        if (pts.length < 2) return pts;
-
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-
-        // Genis cyan parlama
-        ctx.strokeStyle = "rgba(0,229,255,0.24)";
-        ctx.lineWidth = 14;
-        ctx.beginPath();
-        pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-        ctx.stroke();
-
-        // Parlak cekirdek cizgi
-        const first = pts[0], last = pts[pts.length - 1];
-        const lg = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
-        lg.addColorStop(0, "#61b0ff");
-        lg.addColorStop(0.7, "#00e5ff");
-        lg.addColorStop(1, "#ffffff");
-        ctx.strokeStyle = lg;
-        ctx.lineWidth = 4.6;
-        ctx.beginPath();
-        pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-        ctx.stroke();
-        ctx.restore();
-        return pts;
-      };
-
-      let activeScreenPts = [];
-      mapLegs.forEach((leg, idx) => {
-        if (idx < activeLegIdx) {
-          drawGlowingArc(leg, 1);
-        } else if (idx === activeLegIdx) {
-          activeScreenPts = drawGlowingArc(leg, activeLegU);
-        }
-      });
-
-      // 4. Durak noktalari: ulasilinca acilan sok dalgasi + gercek dairesel ULKE BAYRAGI + sehir etiketi
-      const placedLabelRects = [];
-      const overlapsLabel = (rx, ry, rw, rh) => placedLabelRects.some(r0 =>
-        rx < r0.x + r0.w + 8 && rx + rw + 8 > r0.x && ry < r0.y + r0.h + 6 && ry + rh + 6 > r0.y
-      );
-
-      mapNodes.forEach(node => {
-        const sp = toScreen(node.x, node.y);
-        if (sp.x < boxX - 40 || sp.x > boxX + boxW + 40 || sp.y < boxY - 40 || sp.y > boxY + boxH + 40) return;
-
-        const reached = p >= node.reachT - 0.008;
-        const sinceReach = reelClamp01((p - node.reachT) / 0.18);
-
-        if (!reached) {
-          // Henuz ulasilmamis durak noktasi
-          ctx.fillStyle = "rgba(150,200,255,0.35)";
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, 6, 0, Math.PI * 2);
-          ctx.fill();
-          return;
-        }
-
-        // Varis radar sok dalgasi
-        if (sinceReach > 0 && sinceReach < 1) {
-          ctx.save();
-          ctx.strokeStyle = `rgba(0,229,255,${((1 - sinceReach) * 0.75).toFixed(3)})`;
-          ctx.lineWidth = 3.2;
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, 18 + sinceReach * 44, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Dairesel bayrak rozeti (bounce animasyonlu)
-        const popScale = node.isHome ? 1 : (0.35 + 0.65 * reelEaseOutBack(sinceReach));
-        const flagR = (node.isHome ? 22 : 19) * popScale;
-        const borderCol = node.isHome ? "#00e5ff" : "#ffffff";
-        drawReelFlagCircle(ctx, sp.x, sp.y, flagR, node.countryCode, flagMap, fontSans, borderCol);
-
-        // Sehir ismi etiketi (cakisma onleyicili)
-        if (node.city) {
-          const labelA = node.isHome ? 1 : reelEaseOutCubic(sinceReach);
-          ctx.save();
-          ctx.globalAlpha *= labelA;
-          ctx.font = "700 19px " + (fontSans || "sans-serif");
-          const shortCity = fitCanvasLineWithEllipsis(ctx, node.city, 148);
-          const tw = ctx.measureText(shortCity).width;
-          const pw = Math.max(66, tw + 22);
-          const ph = 30;
-
-          // Once bayragin altina, cakisirsa ustune yerlestir
-          let lx = Math.max(boxX + 14, Math.min(boxX + boxW - pw - 14, sp.x - pw / 2));
-          let ly = sp.y + flagR + 8;
-          if (ly + ph > boxY + boxH - 88 || overlapsLabel(lx, ly, pw, ph)) {
-            ly = sp.y - flagR - ph - 8;
-          }
-          if (!overlapsLabel(lx, ly, pw, ph) && ly > boxY + 68) {
-            placedLabelRects.push({ x: lx, y: ly, w: pw, h: ph });
-            drawRoundedRect(ctx, lx, ly, pw, ph, 15, node.isHome ? "rgba(0,212,255,0.26)" : "rgba(6,22,44,0.82)");
-            ctx.strokeStyle = node.isHome ? "rgba(0,229,255,0.72)" : "rgba(255,255,255,0.22)";
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = "#ffffff";
-            ctx.fillText(shortCity, lx + pw / 2, ly + ph / 2 + 0.5);
-          }
-          ctx.restore();
-        }
-      });
-
-      // 5. Aktif ucus yayinda ucan ticari jet + iz parcaciklari
-      const planeScreen = activeScreenPts[activeScreenPts.length - 1] || toScreen(planeMapPt.x, planeMapPt.y);
-      const prevScreen = activeScreenPts[Math.max(0, activeScreenPts.length - 3)] || toScreen(activeLeg.a.x, activeLeg.a.y);
-      const planeAngle = (Math.hypot(planeScreen.x - prevScreen.x, planeScreen.y - prevScreen.y) < 0.5)
-        ? -0.35
-        : Math.atan2(planeScreen.y - prevScreen.y, planeScreen.x - prevScreen.x);
-
-      // Ucak arkasinda yumusak iz noktaları
-      for (let k = 1; k <= 4; k += 1) {
-        const idx = activeScreenPts.length - 1 - k * 2;
-        if (idx >= 0) {
-          const tp = activeScreenPts[idx];
-          ctx.fillStyle = `rgba(255,255,255,${(0.55 - k * 0.11).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(tp.x, tp.y, 4.5 - k * 0.7, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      pctx.save();
+      pctx.translate(pw / 2, ph / 2 - 30);
+      pctx.strokeStyle = "rgba(166,124,56,0.11)";
+      pctx.lineWidth = 1.6;
+      for (let rr of [170, 230, 290]) {
+        pctx.beginPath();
+        pctx.arc(0, 0, rr, 0, Math.PI * 2);
+        pctx.stroke();
       }
+      for (let a = 0; a < 12; a += 1) {
+        const ang = (a * Math.PI) / 6;
+        pctx.beginPath();
+        pctx.moveTo(Math.cos(ang) * 150, Math.sin(ang) * 150);
+        pctx.lineTo(Math.cos(ang) * 300, Math.sin(ang) * 300);
+        pctx.stroke();
+      }
+      pctx.restore();
 
-      ctx.save();
-      ctx.translate(planeScreen.x, planeScreen.y);
-      ctx.rotate(planeAngle);
-      drawReelAirplane(ctx, 1.18);
-      ctx.restore();
+      // 5. Sayfa ic cercevesi
+      pctx.strokeStyle = "rgba(148,112,56,0.30)";
+      pctx.lineWidth = 2;
+      pctx.strokeRect(36, 36, pw - 72, ph - 72);
+      pctx.strokeStyle = "rgba(38,86,130,0.16)";
+      pctx.lineWidth = 1;
+      pctx.strokeRect(44, 44, pw - 88, ph - 88);
 
-      // 6. Harita ici ust canli rozetler
+      // 6. Ust pasaport baslik satiri
+      pctx.textAlign = "left";
+      pctx.fillStyle = "#5c4a2e";
+      pctx.font = "800 26px " + fontSans;
+      pctx.fillText("VİZELER  /  VISAS", 74, 96);
+
+      pctx.textAlign = "right";
+      pctx.fillStyle = "rgba(92,74,46,0.68)";
+      pctx.font = "700 22px " + fontSans;
+      pctx.fillText("SAYFA 01  •  " + selectedYear, pw - 74, 95);
+
+      pctx.strokeStyle = "rgba(148,112,56,0.32)";
+      pctx.lineWidth = 1.5;
+      pctx.beginPath();
+      pctx.moveTo(70, 118);
+      pctx.lineTo(pw - 70, 118);
+      pctx.stroke();
+
+      // 7. Alt MRZ (Machine Readable Zone) gercek pasaport barkod seridi
+      const mrzY = ph - 148;
+      pctx.fillStyle = "rgba(255,255,255,0.52)";
+      pctx.fillRect(45, mrzY - 12, pw - 90, 112);
+      pctx.strokeStyle = "rgba(148,112,56,0.22)";
+      pctx.beginPath();
+      pctx.moveTo(45, mrzY - 12);
+      pctx.lineTo(pw - 45, mrzY - 12);
+      pctx.stroke();
+
+      const homeC = String(HOME_COUNTRY_CODE || "TR").toUpperCase().padEnd(3, "X").slice(0, 3);
+      const padMrz = (s) => (s.replace(/[^A-Z0-9<]/g, "<") + "<".repeat(44)).slice(0, 44);
+      const mrz1 = padMrz(`P<${homeC}MY<TRACE<<PASSPORT<EDITION<${selectedYear}`);
+      const mrz2 = padMrz(`${selectedYear}<<${String(stats.uniqueCountries || 0).padStart(2, "0")}ULKE<${String(stats.uniqueCities || 0).padStart(2, "0")}SEHIR<${String(stats.yearKm || 0)}KM`);
+
+      pctx.textAlign = "center";
+      pctx.fillStyle = "rgba(42,36,28,0.68)";
+      pctx.font = "700 26px 'Courier New', ui-monospace, monospace";
+      pctx.fillText(mrz1, pw / 2, mrzY + 34);
+      pctx.fillText(mrz2, pw / 2, mrzY + 74);
+
+      pctx.restore();
+      return page;
+    }
+
+    function drawPassportBiometricEmblem(ctx, cx, cy, scale, color) {
       ctx.save();
-      // Sol ust: CANLI ROTA rozeti
-      drawRoundedRect(ctx, boxX + 20, boxY + 20, 224, 42, 21, "rgba(6,22,44,0.78)");
-      ctx.strokeStyle = "rgba(0,229,255,0.42)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      const pulseA = 0.55 + 0.45 * Math.sin(p * Math.PI * 10);
-      ctx.fillStyle = `rgba(0,229,255,${pulseA.toFixed(2)})`;
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-26, -15, 52, 30);
       ctx.beginPath();
-      ctx.arc(boxX + 42, boxY + 41, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#d9f6ff";
-      ctx.font = "800 18px " + (fontSans || "sans-serif");
-      ctx.fillText("CANLI ROTA • " + selectedYear, boxX + 58, boxY + 42);
-
-      // Sag ust: Durak sayaci
-      const stopPillW = 148;
-      drawRoundedRect(ctx, boxX + boxW - stopPillW - 20, boxY + 20, stopPillW, 42, 21, "rgba(6,22,44,0.78)");
-      ctx.strokeStyle = "rgba(255,255,255,0.18)";
-      ctx.lineWidth = 1.5;
+      ctx.moveTo(-26, 0); ctx.lineTo(-9, 0);
+      ctx.moveTo(9, 0); ctx.lineTo(26, 0);
       ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 18px " + (fontSans || "sans-serif");
-      ctx.fillText(`DURAK ${Math.min(totalLegs, activeLegIdx + 1)} / ${totalLegs}`, boxX + boxW - stopPillW / 2 - 20, boxY + 42);
-
-      // Alt HUD bandi: Aktif ucus ayagi (Bayrak + Sehir -> Ucak -> Bayrak + Sehir)
-      const hudH = 66;
-      const hudY = boxY + boxH - hudH - 18;
-      const hudX = boxX + 20;
-      const hudW = boxW - 40;
-      drawRoundedRect(ctx, hudX, hudY, hudW, hudH, 22, "rgba(6,20,40,0.84)");
-      ctx.strokeStyle = "rgba(0,229,255,0.3)";
-      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
       ctx.stroke();
-
-      const fromFlagX = hudX + 42;
-      const toFlagX = hudX + hudW - 42;
-      const hudMidY = hudY + hudH / 2;
-
-      drawReelFlagCircle(ctx, fromFlagX, hudMidY, 20, activeLeg.from.countryCode, flagMap, fontSans, "#00e5ff");
-      drawReelFlagCircle(ctx, toFlagX, hudMidY, 20, activeLeg.to.countryCode, flagMap, fontSans, "#ffffff");
-
-      ctx.font = "700 24px " + (fontSans || "sans-serif");
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "left";
-      const fromLabel = fitCanvasLineWithEllipsis(ctx, activeLeg.from.city || activeLeg.from.countryCode || "Başlangıç", 280);
-      ctx.fillText(fromLabel, fromFlagX + 32, hudMidY + 1);
-
-      ctx.textAlign = "right";
-      const toLabel = fitCanvasLineWithEllipsis(ctx, activeLeg.to.city || activeLeg.to.countryCode || "Varış", 280);
-      ctx.fillText(toLabel, toFlagX - 32, hudMidY + 1);
-
-      // Ortada kucuk ucus oku
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#00e5ff";
-      ctx.font = "800 22px " + (fontSans || "sans-serif");
-      ctx.fillText("━━  ✈️  ━━", hudX + hudW / 2, hudMidY + 1);
-      ctx.restore();
-
-      ctx.restore(); // clip sonu
       ctx.restore();
     }
 
-    function renderReelFrame(ctx, bgCanvas, t, selectedYear, stats, preloadedImgs, mapCanvas, flagMap, primaryColor, fontSans) {
+    function drawGoldGlobeCrest(ctx, cx, cy, radius, goldGrad) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 3.2;
+      // Dis kure halkasi + meridyenler
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.lineWidth = 2.2;
+      for (const rx of [radius * 0.34, radius * 0.68]) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, radius, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-radius, 0); ctx.lineTo(radius, 0);
+      ctx.moveTo(0, -radius); ctx.lineTo(0, radius);
+      ctx.stroke();
+
+      for (const latRatio of [-0.46, 0.46]) {
+        const y = radius * latRatio;
+        const halfW = Math.sqrt(Math.max(0, radius * radius - y * y));
+        ctx.beginPath();
+        ctx.moveTo(-halfW, y);
+        ctx.lineTo(halfW, y);
+        ctx.stroke();
+      }
+
+      // Dis zarif defne / nokta halkasi
+      ctx.fillStyle = goldGrad;
+      for (let i = 0; i < 24; i += 1) {
+        const ang = (i / 24) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * (radius + 20), Math.sin(ang) * (radius + 20), i % 2 === 0 ? 3.2 : 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 4 farkli gercekci vize / pasaport murekkep damgasi sekli
+    function drawAuthenticVisaStamp(ctx, item, shapeIdx, inkColor, flagMap, fontSans) {
+      const dateTxt = item.date ? formatDate(item.date) : "VERIFIED";
+      const subTxt = (item.subtitle || item.countryCode || "ENTRY").toLocaleUpperCase("tr-TR");
+      const codeTxt = item.countryCode && item.countryCode.length === 2 ? item.countryCode : "★";
+
+      ctx.save();
+      ctx.strokeStyle = inkColor;
+      ctx.fillStyle = inkColor;
+      ctx.lineJoin = "round";
+
+      if (shapeIdx === 0) {
+        // SEKIL 0: Klasik Schengen / AB Cift Cerceveli Dikdortgen Giris Damgasi
+        const w = 368, h = 212;
+        const x = -w / 2, y = -h / 2;
+        drawRoundedRect(ctx, x, y, w, h, 20, "rgba(255,255,255,0.16)");
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        drawRoundedRect(ctx, x + 9, y + 9, w - 18, h - 18, 13, "transparent");
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Ust serit
+        ctx.beginPath();
+        ctx.moveTo(x + 9, y + 48);
+        ctx.lineTo(x + w - 9, y + 48);
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.font = "800 17px " + fontSans;
+        ctx.fillText("GİRİŞ  •  IMMIGRATION", x + 22, y + 35);
+        ctx.textAlign = "right";
+        ctx.fillText(codeTxt + " ▸", x + w - 22, y + 35);
+
+        // Sol dairesel ulke bayragi
+        drawReelFlagCircle(ctx, x + 64, y + 114, 34, item.countryCode, flagMap, fontSans, inkColor);
+
+        // Ulke / sehir metni
+        ctx.textAlign = "left";
+        ctx.fillStyle = inkColor;
+        ctx.font = "900 30px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 224), x + 114, y + 106);
+
+        ctx.font = "700 20px " + fontSans;
+        ctx.globalAlpha *= 0.85;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, subTxt, 224), x + 114, y + 136);
+        ctx.globalAlpha /= 0.85;
+
+        // Alt tarih kutusu
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 114, y + 152, 226, 36);
+        ctx.textAlign = "center";
+        ctx.font = "800 19px 'Courier New', ui-monospace, monospace";
+        ctx.fillText(dateTxt, x + 227, y + 176);
+      } else if (shapeIdx === 1) {
+        // SEKIL 1: Vintage Oval Pasaport Damgasi
+        const rx = 186, ry = 112;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.setLineDash([7, 6]);
+        ctx.ellipse(0, 0, rx - 11, ry - 11, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = inkColor;
+        ctx.textAlign = "center";
+        ctx.font = "800 16px " + fontSans;
+        ctx.fillText("★   ADMITTED   ★", 0, -68);
+
+        // Orta bayrak + baslik
+        drawReelFlagCircle(ctx, -104, -2, 29, item.countryCode, flagMap, fontSans, inkColor);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = inkColor;
+        ctx.font = "900 28px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 206), -62, -6);
+
+        ctx.font = "700 19px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, subTxt, 206), -62, 24);
+
+        // Alt tarih bandi
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-112, 46); ctx.lineTo(112, 46);
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.font = "800 19px 'Courier New', ui-monospace, monospace";
+        ctx.fillText(dateTxt, 0, 74);
+      } else if (shapeIdx === 2) {
+        // SEKIL 2: Sekizgen Gumruk / Vize Muhru
+        const w = 356, h = 212, c = 34;
+        const drawOct = (hw, hh, cut) => {
+          ctx.beginPath();
+          ctx.moveTo(-hw + cut, -hh);
+          ctx.lineTo(hw - cut, -hh);
+          ctx.lineTo(hw, -hh + cut);
+          ctx.lineTo(hw, hh - cut);
+          ctx.lineTo(hw - cut, hh);
+          ctx.lineTo(-hw + cut, hh);
+          ctx.lineTo(-hw, hh - cut);
+          ctx.lineTo(-hw, -hh + cut);
+          ctx.closePath();
+        };
+        drawOct(w / 2, h / 2, c);
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        drawOct(w / 2 - 10, h / 2 - 10, c - 4);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = inkColor;
+        ctx.textAlign = "center";
+        ctx.font = "800 16px " + fontSans;
+        ctx.fillText("PASSPORT CONTROL  •  " + codeTxt, 0, -64);
+
+        drawReelFlagCircle(ctx, -104, 4, 30, item.countryCode, flagMap, fontSans, inkColor);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = inkColor;
+        ctx.font = "900 29px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 210), -60, -2);
+
+        ctx.font = "700 19px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, subTxt, 210), -60, 28);
+
+        ctx.textAlign = "center";
+        ctx.font = "800 19px 'Courier New', ui-monospace, monospace";
+        ctx.fillText("—  " + dateTxt + "  —", 0, 76);
+      } else {
+        // SEKIL 3: Dairesel Yildizli Vize Madalyonu
+        const rad = 122;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, rad - 11, 0, Math.PI * 2);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Cevre nokta/yildiz halkasi
+        ctx.fillStyle = inkColor;
+        for (let k = 0; k < 16; k += 1) {
+          const ang = (k / 16) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * (rad - 20), Math.sin(ang) * (rad - 20), 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ust dairesel bayrak
+        drawReelFlagCircle(ctx, 0, -56, 26, item.countryCode, flagMap, fontSans, inkColor);
+
+        // Orta yatay serit
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-rad + 16, -20); ctx.lineTo(rad - 16, -20);
+        ctx.moveTo(-rad + 16, 28); ctx.lineTo(rad - 16, 28);
+        ctx.stroke();
+
+        ctx.fillStyle = inkColor;
+        ctx.textAlign = "center";
+        ctx.font = "900 25px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 194), 0, 12);
+
+        ctx.font = "700 17px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, subTxt, 160), 0, 56);
+        ctx.font = "800 16px 'Courier New', ui-monospace, monospace";
+        ctx.fillText(dateTxt, 0, 82);
+      }
+
+      ctx.restore();
+    }
+
+    function getPassportExplorerRank(stats) {
+      if (stats.uniqueCountries >= 6 || stats.yearKm >= 25000) return "KITA KAŞİFİ";
+      if (stats.uniqueCountries >= 3 || stats.yearKm >= 10000) return "DÜNYA GEZGİNİ";
+      if (stats.yearTrips >= 5) return "SINIR TANIMAYAN";
+      return "KEŞİF RUHU";
+    }
+
+    function renderReelFrame(ctx, bgCanvas, passportPageCanvas, t, selectedYear, stats, preloadedImgs, flagMap, primaryColor, fontSans) {
       ctx.clearRect(0, 0, 1080, 1920);
       ctx.drawImage(bgCanvas, 0, 0);
-      drawReelAmbientMotion(ctx, t);
       drawReelProgressBars(ctx, t);
 
-      // Alt sabit marka satiri
+      // Yumusak yuzen altin isik parcaciklari
       ctx.save();
-      ctx.font = "600 24px " + fontSans;
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.textAlign = "left";
-      ctx.fillText("My Trace", 110, 1824);
-      ctx.textAlign = "right";
-      ctx.fillText(selectedYear + " TRAVEL REELS", 970, 1824);
+      for (let i = 0; i < 14; i += 1) {
+        const seed = i * 137.5;
+        const px = ((seed * 23.1) % 940) + 70 + Math.sin(t * Math.PI * 2 + i) * 24;
+        const py = ((seed * 41.3 + (1 - t) * 320) % 1740) + 90;
+        const r = 2.2 + (i % 3) * 1.6;
+        const a = 0.08 + 0.08 * Math.sin(t * Math.PI * 4 + i * 1.7);
+        ctx.fillStyle = `rgba(235,204,136,${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
 
-      // SAHNE 1: Acilis / Yilin Rotasi & Canli Harita (0.00 - 0.335)
-      const s1 = reelSceneWindow(t, 0.0, 0.335, 0.03, 0.04);
+      // Alt sabit imza
+      ctx.save();
+      ctx.font = "600 22px " + fontSans;
+      ctx.fillStyle = "rgba(229,193,123,0.48)";
+      ctx.textAlign = "left";
+      ctx.fillText("MY TRACE", 96, 1838);
+      ctx.textAlign = "right";
+      ctx.fillText("PASAPORT ARŞİVİ • " + selectedYear, 984, 1838);
+      ctx.restore();
+
+      // ================================================================
+      // SAHNE 1: Altin Yaldizli Pasaport Kapagi & Acilis (0.00 - 0.255)
+      // ================================================================
+      const s1 = reelSceneWindow(t, 0.0, 0.255, 0.025, 0.03);
       if (s1.active) {
         ctx.save();
         ctx.globalAlpha = s1.alpha;
 
-        // Ust temiz editoryal baslik
-        const kickP = reelEaseOutCubic(s1.local / 0.20);
+        const enterP = reelEaseOutBack(s1.local / 0.34);
+        const flipP = reelEaseOutCubic((s1.local - 0.68) / 0.32);
+
+        const covW = 760, covH = 1090;
+        const covX = (1080 - covW) / 2;
+        const covY = 415 + (1 - reelClamp01(enterP)) * 60;
+
+        // Kapak acilirken arkasinda parlayan krem pasaport sayfasi gorunur
+        if (flipP > 0.01 && passportPageCanvas) {
+          ctx.save();
+          ctx.globalAlpha = s1.alpha * Math.min(1, flipP * 1.4);
+          drawRoundedRect(ctx, covX + 8, covY + 8, covW - 16, covH - 16, 32, "#f3e8d4");
+          ctx.drawImage(passportPageCanvas, covX + 8, covY + 8, covW - 16, covH - 16);
+          ctx.restore();
+        }
+
+        // Kapak golgesi
+        const scaleX = Math.max(0.02, 1 - flipP * 0.98);
         ctx.save();
-        ctx.globalAlpha = s1.alpha * kickP;
-        ctx.textAlign = "center";
-        ctx.fillStyle = "rgba(140,238,255,0.85)";
-        ctx.font = "700 24px " + fontSans;
-        ctx.fillText("MY TRACE  •  " + selectedYear, 540, 212 + (1 - kickP) * 20);
+        ctx.translate(covX, covY + covH / 2);
+        ctx.scale(scaleX, 1);
+        ctx.translate(0, -covH / 2);
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.68)";
+        ctx.shadowBlur = 46;
+        ctx.shadowOffsetY = 22;
+        const coverGrad = ctx.createLinearGradient(0, 0, covW, covH);
+        coverGrad.addColorStop(0, "#122440");
+        coverGrad.addColorStop(0.5, "#0d1b33");
+        coverGrad.addColorStop(1, "#091326");
+        drawRoundedRect(ctx, 0, 0, covW, covH, 42, coverGrad);
         ctx.restore();
 
-        // Ana baslik: kisa, vurucu ve kisisel
-        const titleP = reelEaseOutCubic((s1.local - 0.04) / 0.24);
-        const titleY = 336 + (1 - titleP) * 34;
-        ctx.save();
-        ctx.globalAlpha = s1.alpha * titleP;
-        ctx.textAlign = "center";
-        ctx.shadowColor = "rgba(0,229,255,0.28)";
-        ctx.shadowBlur = 24;
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 104px " + fontSans;
-        ctx.fillText(selectedYear + " Rotam", 540, titleY);
-        ctx.restore();
-
-        // Altinda kompakt gercek istatistik ozeti
-        const subP = reelEaseOutCubic((s1.local - 0.10) / 0.24);
-        ctx.save();
-        ctx.globalAlpha = s1.alpha * subP;
-        const kmStr = stats.yearKm > 0 ? `  ·  ${formatInteger(stats.yearKm)} km` : "";
-        const subText = `${formatInteger(stats.uniqueCountries)} Ülke  ·  ${formatInteger(stats.uniqueCities)} Şehir${kmStr}`;
-        ctx.font = "600 30px " + fontSans;
-        ctx.textAlign = "center";
-        ctx.fillStyle = "rgba(216,238,255,0.88)";
-        ctx.fillText(subText, 540, titleY + 64);
-        ctx.restore();
-
-        // Buyuk hero dunya haritasi + canli ucus rotasi ve bayraklar
-        const routeP = reelEaseOutCubic((s1.local - 0.05) / 0.85);
-        ctx.globalAlpha = s1.alpha * reelClamp01(s1.local / 0.14);
-        drawReelFlightRoute(ctx, routeP, stats, mapCanvas, flagMap, selectedYear, fontSans);
-
-        // Alt marka/durak satiri
-        const footP = reelEaseOutCubic((s1.local - 0.22) / 0.26);
-        ctx.globalAlpha = s1.alpha * footP;
-        const footY = 1484 + (1 - footP) * 24;
-        drawRoundedRect(ctx, 210, footY, 660, 74, 37, "rgba(255,255,255,0.07)");
-        ctx.strokeStyle = "rgba(0,229,255,0.26)";
-        ctx.lineWidth = 1.8;
+        // Sol cilt dikis hatti
+        ctx.fillStyle = "rgba(0,0,0,0.34)";
+        ctx.fillRect(0, 28, 30, covH - 56);
+        ctx.strokeStyle = "rgba(229,193,123,0.35)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(32, 26); ctx.lineTo(32, covH - 26);
         ctx.stroke();
+
+        // Altin yaldiz gradyani (hareketli isik yansimali)
+        const sheenOffset = (s1.local * 1.4 - 0.2) * covW;
+        const goldGrad = ctx.createLinearGradient(sheenOffset - 180, 0, sheenOffset + 180, covH * 0.7);
+        goldGrad.addColorStop(0, "#b8893d");
+        goldGrad.addColorStop(0.35, "#e5c17b");
+        goldGrad.addColorStop(0.5, "#fff2c6");
+        goldGrad.addColorStop(0.65, "#e5c17b");
+        goldGrad.addColorStop(1, "#a6782e");
+
+        // Ic altin cerceve
+        drawRoundedRect(ctx, 48, 36, covW - 84, covH - 72, 24, "transparent");
+        ctx.strokeStyle = goldGrad;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Ust altin yaldiz baslik
         ctx.textAlign = "center";
-        ctx.fillStyle = "#e8f6ff";
-        ctx.font = "700 28px " + fontSans;
+        ctx.fillStyle = goldGrad;
+        ctx.font = "800 32px " + fontSans;
+        ctx.fillText("P A S A P O R T", covW / 2 + 12, 148);
+        ctx.font = "600 20px " + fontSans;
+        ctx.fillStyle = "rgba(229,193,123,0.72)";
+        ctx.fillText("TRAVEL PASSPORT  •  MY TRACE", covW / 2 + 12, 190);
+
+        // Orta altin kure amblemi
+        drawGoldGlobeCrest(ctx, covW / 2 + 12, 438, 124, goldGrad);
+
+        // Buyuk altin yil baskisi
+        ctx.fillStyle = goldGrad;
+        ctx.font = "800 132px " + fontSans;
+        ctx.fillText(String(selectedYear), covW / 2 + 12, 742);
+
+        // Alt ozet satiri
+        ctx.font = "700 26px " + fontSans;
+        ctx.fillStyle = "rgba(242,220,170,0.85)";
         ctx.fillText(
-          `✈️  ${formatInteger(stats.yearTrips)} yolculuk · ${formatInteger(stats.uniqueCountries)} farklı ülke`,
-          540,
-          footY + 46
+          `${formatInteger(stats.uniqueCountries)} ÜLKE  ·  ${formatInteger(stats.uniqueCities)} ŞEHİR`,
+          covW / 2 + 12,
+          816
         );
+
+        // Biyometrik e-Pasaport cip amblemi
+        drawPassportBiometricEmblem(ctx, covW / 2 + 12, 945, 1.35, goldGrad);
+
+        // Capraz parlak isik gecisi
+        ctx.save();
+        ctx.beginPath();
+        const cr = 42;
+        ctx.moveTo(cr, 0);
+        ctx.arcTo(covW, 0, covW, covH, cr);
+        ctx.arcTo(covW, covH, 0, covH, cr);
+        ctx.arcTo(0, covH, 0, 0, cr);
+        ctx.arcTo(0, 0, covW, 0, cr);
+        ctx.closePath();
+        ctx.clip();
+        const sweepX = -220 + s1.local * (covW + 520);
+        const sweep = ctx.createLinearGradient(sweepX - 110, 0, sweepX + 110, covH * 0.45);
+        sweep.addColorStop(0, "rgba(255,244,210,0)");
+        sweep.addColorStop(0.5, "rgba(255,244,210,0.16)");
+        sweep.addColorStop(1, "rgba(255,244,210,0)");
+        ctx.fillStyle = sweep;
+        ctx.fillRect(0, 0, covW, covH);
+        ctx.restore();
+
+        ctx.restore(); // scaleX sonu
         ctx.restore();
       }
 
-      // SAHNE 2: Animasyonlu Istatistik Sayaclari & Bayrak Seridi (0.305 - 0.575)
-      const s2 = reelSceneWindow(t, 0.305, 0.575, 0.04, 0.04);
+      // ================================================================
+      // SAHNE 2: Canli Vize Damgalari Vurusu (0.23 - 0.665) — HERO SAHNE
+      // ================================================================
+      const s2 = reelSceneWindow(t, 0.23, 0.665, 0.035, 0.035);
       if (s2.active) {
+        const stamps = buildPassportStampItems(stats);
+        const count = stamps.length;
+
+        // Her damganin vurus zamanlamasi ve toplam anlik ekran sarsintisi (micro shake)
+        const stampDuration = Math.min(0.24, 0.72 / Math.max(1, count));
+        const stampGap = count > 1 ? Math.min(0.11, (0.72 - stampDuration * 0.4) / count) : 0;
+
+        let shakeX = 0, shakeY = 0;
+        let stampedCount = 0;
+
+        stamps.forEach((_, idx) => {
+          const startAt = 0.06 + idx * stampGap;
+          const localP = (s2.local - startAt) / stampDuration;
+          if (localP >= 0.22) stampedCount += 1;
+          // Vurus aninda (localP 0.20..0.48) yumusak sonumlenen kagit sarsintisi
+          if (localP > 0.20 && localP < 0.50) {
+            const k = (localP - 0.20) / 0.30;
+            const amp = (1 - k) * 9;
+            shakeX += Math.sin(k * Math.PI * 5 + idx) * amp;
+            shakeY += Math.cos(k * Math.PI * 4 + idx * 2) * amp * 0.75;
+          }
+        });
+
         ctx.save();
         ctx.globalAlpha = s2.alpha;
 
-        const headP = reelEaseOutCubic(s2.local / 0.22);
-        ctx.textAlign = "left";
-        ctx.fillStyle = primaryColor;
-        ctx.font = "700 30px " + fontSans;
-        ctx.fillText("RAKAMLARLA " + selectedYear, 96, 260 + (1 - headP) * 30);
+        const pageX = 66 + shakeX;
+        const pageY = 148 + shakeY;
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 70px " + fontSans;
-        ctx.fillText("Yılın Özeti", 96, 344 + (1 - headP) * 40);
+        // Pasaport sayfasi alt golgesi + on-islenmis krem guvenlik kagidi
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.58)";
+        ctx.shadowBlur = 44;
+        ctx.shadowOffsetY = 18;
+        if (passportPageCanvas) {
+          ctx.drawImage(passportPageCanvas, pageX, pageY);
+        } else {
+          drawRoundedRect(ctx, pageX, pageY, 948, 1580, 38, "#f3e8d4");
+        }
+        ctx.restore();
 
-        const countP = reelEaseOutCubic((s2.local - 0.1) / 0.58);
-        const curKm = Math.round(stats.yearKm * countP);
-        const curCities = Math.round(stats.uniqueCities * countP);
-        const curCountries = Math.round(stats.uniqueCountries * countP);
+        // Canli damga sayaci rozeti (sag ust kose)
+        const counterText = `${stampedCount} / ${count} DAMGA`;
+        drawRoundedRect(ctx, pageX + 670, pageY + 62, 206, 40, 20, "rgba(181,35,54,0.12)");
+        ctx.strokeStyle = "rgba(181,35,54,0.42)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#9c1e2e";
+        ctx.font = "800 18px " + fontSans;
+        ctx.fillText(counterText, pageX + 773, pageY + 88);
 
-        const tiles = [
-          { label: "🚗 Yol (km)", val: formatInteger(curKm), x: 96, y: 460, delay: 0.05 },
-          { label: "🏙️ Şehir", val: formatInteger(curCities), x: 554, y: 460, delay: 0.13 },
-          { label: "🌍 Ülke", val: formatInteger(curCountries), x: 96, y: 748, delay: 0.21 },
-          { label: "🏆 En Çok", val: stats.topCountryName || "-", x: 554, y: 748, delay: 0.29 }
-        ];
+        // Damga yerlesim koordinatlari (sayiya gore estetik ve cakismasiz dizilim)
+        const getStampSlots = (n) => {
+          if (n === 1) return [{ x: 474, y: 740, rot: -0.07, sc: 1.42 }];
+          if (n === 2) return [
+            { x: 465, y: 500, rot: -0.08, sc: 1.28 },
+            { x: 495, y: 990, rot: 0.07, sc: 1.28 }
+          ];
+          if (n === 3) return [
+            { x: 325, y: 420, rot: -0.10, sc: 1.08 },
+            { x: 645, y: 740, rot: 0.09, sc: 1.08 },
+            { x: 345, y: 1090, rot: -0.06, sc: 1.08 }
+          ];
+          if (n === 4) return [
+            { x: 292, y: 440, rot: -0.09, sc: 1.02 },
+            { x: 678, y: 515, rot: 0.08, sc: 1.02 },
+            { x: 304, y: 945, rot: 0.06, sc: 1.02 },
+            { x: 672, y: 1045, rot: -0.08, sc: 1.02 }
+          ];
+          if (n <= 6) {
+            return [
+              { x: 288, y: 375, rot: -0.09, sc: 0.96 },
+              { x: 678, y: 425, rot: 0.08, sc: 0.96 },
+              { x: 305, y: 740, rot: 0.06, sc: 0.96 },
+              { x: 670, y: 795, rot: -0.08, sc: 0.96 },
+              { x: 294, y: 1110, rot: -0.05, sc: 0.96 },
+              { x: 674, y: 1165, rot: 0.07, sc: 0.96 }
+            ].slice(0, n);
+          }
+          return [
+            { x: 286, y: 332, rot: -0.08, sc: 0.88 },
+            { x: 680, y: 372, rot: 0.07, sc: 0.88 },
+            { x: 298, y: 618, rot: 0.06, sc: 0.88 },
+            { x: 672, y: 662, rot: -0.07, sc: 0.88 },
+            { x: 286, y: 908, rot: -0.06, sc: 0.88 },
+            { x: 680, y: 952, rot: 0.08, sc: 0.88 },
+            { x: 302, y: 1196, rot: 0.05, sc: 0.88 },
+            { x: 670, y: 1236, rot: -0.06, sc: 0.88 }
+          ].slice(0, n);
+        };
 
-        tiles.forEach(tile => {
-          const tp = reelEaseOutBack((s2.local - tile.delay) / 0.28);
-          const ta = reelEaseOutCubic((s2.local - tile.delay) / 0.2);
+        const inkPalette = ["#b52336", "#1d4b96", "#146b50", "#532d82", "#a65514", "#116078", "#8f2454", "#245c3e"];
+        const slots = getStampSlots(count);
+
+        stamps.forEach((st, idx) => {
+          const startAt = 0.06 + idx * stampGap;
+          const rawP = (s2.local - startAt) / stampDuration;
+          if (rawP <= 0) return;
+
+          const slot = slots[idx];
+          const sx = pageX + slot.x;
+          const sy = pageY + slot.y;
+          const ink = inkPalette[idx % inkPalette.length];
+
+          // Vurus fizigi: yukaridan hizla inip (2.35 -> 0.95 -> 1.0) sayfaya oturur
+          const slamP = reelClamp01(rawP / 0.42);
+          const bounceScale = slamP < 1
+            ? (2.35 - 1.35 * reelEaseOutCubic(slamP))
+            : (1 + Math.sin(Math.min(1, (rawP - 0.42) / 0.35) * Math.PI) * -0.05);
+          const alphaP = reelClamp01(rawP / 0.18);
+
+          // Vurus aninda murekkep tozu / sok halkasi
+          if (rawP > 0.32 && rawP < 0.88) {
+            const ringK = (rawP - 0.32) / 0.56;
+            ctx.save();
+            ctx.globalAlpha = s2.alpha * (1 - ringK) * 0.36;
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 90 * slot.sc + ringK * 75, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
           ctx.save();
-          ctx.globalAlpha = s2.alpha * ta;
-          const cx = tile.x + 215;
-          const cy = tile.y + 125;
-          const sc = 0.86 + 0.14 * tp;
-          ctx.translate(cx, cy + (1 - ta) * 40);
-          ctx.scale(sc, sc);
-          ctx.translate(-cx, -cy);
-          drawStoryStat(ctx, tile.label, tile.val, tile.x, tile.y, fontSans);
+          ctx.globalAlpha = s2.alpha * alphaP * 0.92;
+          ctx.translate(sx, sy);
+          ctx.rotate(slot.rot);
+          ctx.scale(slot.sc * bounceScale, slot.sc * bounceScale);
+          drawAuthenticVisaStamp(ctx, st, idx % 4, ink, flagMap, fontSans);
           ctx.restore();
         });
 
-        // Alt vurgulu ozet bandi
-        const bandP = reelEaseOutCubic((s2.local - 0.42) / 0.28);
-        ctx.save();
-        ctx.globalAlpha = s2.alpha * bandP;
-        const bandY = 1090 + (1 - bandP) * 40;
-        drawRoundedRect(ctx, 96, bandY, 888, 180, 36, "rgba(0,212,255,0.09)");
-        ctx.strokeStyle = "rgba(0,212,255,0.28)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#8ceeff";
-        ctx.font = "700 28px " + fontSans;
-        ctx.fillText(
-          stats.totalDays > 0 ? "YOLDA GEÇEN SÜRE" : "TOPLAM KEŞİF",
-          540,
-          bandY + 64
-        );
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 54px " + fontSans;
-        const bandMain = stats.totalDays > 0
-          ? `${formatInteger(Math.round(stats.totalDays * countP))} Gün Yolda`
-          : `${formatInteger(Math.round(stats.yearTrips * countP))} Unutulmaz Durak`;
-        ctx.fillText(bandMain, 540, bandY + 134);
-        ctx.restore();
-
-        // Ziyaret edilen ulkelerin canli bayrak seridi
-        const visitedCodes = (Array.isArray(stats.yearCountries) && stats.yearCountries.length)
-          ? stats.yearCountries.map(c => c.countryCode).filter(Boolean).slice(0, 6)
-          : (stats.yearCountryCodes && stats.yearCountryCodes.length ? stats.yearCountryCodes.slice(0, 6) : []);
-
-        if (visitedCodes.length > 0) {
-          const spacing = visitedCodes.length <= 4 ? 140 : 122;
-          const startFx = 540 - ((visitedCodes.length - 1) * spacing) / 2;
-          visitedCodes.forEach((code, idx) => {
-            const fp = reelEaseOutBack((s2.local - 0.46 - idx * 0.06) / 0.24);
-            if (fp <= 0.01) return;
-            const fx = startFx + idx * spacing;
-            const fy = 1445;
-            ctx.save();
-            ctx.globalAlpha = s2.alpha * reelClamp01(fp);
-            const rFlag = 40 * (0.4 + 0.6 * fp);
-            drawReelFlagCircle(ctx, fx, fy, rFlag, code, flagMap, fontSans, "rgba(0,229,255,0.85)");
-            ctx.textAlign = "center";
-            ctx.fillStyle = "rgba(255,255,255,0.82)";
-            ctx.font = "800 20px " + fontSans;
-            ctx.fillText(code, fx, fy + 66);
-            ctx.restore();
-          });
+        // 8'den fazla ulke varsa alt kosede "+N ulke daha" murekkep notu
+        const extra = stamps[0] && stamps[0].extraCount ? stamps[0].extraCount : 0;
+        if (extra > 0 && s2.local > 0.78) {
+          const ep = reelEaseOutCubic((s2.local - 0.78) / 0.18);
+          ctx.save();
+          ctx.globalAlpha = s2.alpha * ep;
+          drawRoundedRect(ctx, pageX + 320, pageY + 1356, 308, 48, 24, "rgba(29,75,150,0.12)");
+          ctx.strokeStyle = "rgba(29,75,150,0.4)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#1d4b96";
+          ctx.font = "800 22px " + fontSans;
+          ctx.fillText(`+ ${extra} ÜLKE DAHA DAMGALANDI`, pageX + 474, pageY + 1388);
+          ctx.restore();
         }
 
         ctx.restore();
       }
 
-      // SAHNE 3: Kesfedilen Rotalar ve Bayrakli Ulke Listesi (0.55 - 0.815)
-      const s3 = reelSceneWindow(t, 0.55, 0.815, 0.04, 0.04);
+      // ================================================================
+      // SAHNE 3: Biyometrik Seyahat Sicili & Istatistik Sayfasi (0.64 - 0.855)
+      // ================================================================
+      const s3 = reelSceneWindow(t, 0.64, 0.855, 0.035, 0.035);
       if (s3.active) {
         ctx.save();
         ctx.globalAlpha = s3.alpha;
 
         const headP = reelEaseOutCubic(s3.local / 0.22);
+        const goldColor = "#e5c17b";
+
         ctx.textAlign = "left";
-        ctx.fillStyle = primaryColor;
-        ctx.font = "700 30px " + fontSans;
-        ctx.fillText(selectedYear + " ROTA GÜNLÜĞÜ", 96, 250 + (1 - headP) * 30);
+        ctx.fillStyle = goldColor;
+        ctx.font = "700 26px " + fontSans;
+        ctx.fillText("PASAPORT SİCİLİ  •  " + selectedYear, 88, 224 + (1 - headP) * 24);
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 66px " + fontSans;
-        ctx.fillText("Keşfedilen Rotalar", 96, 332 + (1 - headP) * 40);
+        ctx.font = "800 72px " + fontSans;
+        ctx.fillText("Yılın Özeti", 88, 312 + (1 - headP) * 32);
 
-        const countries = Array.isArray(stats.yearCountries) ? stats.yearCountries : [];
-        const maxShown = preloadedImgs && preloadedImgs.length ? 5 : 7;
-        const shownCountries = countries.slice(0, maxShown);
-        const extraCount = Math.max(0, countries.length - shownCountries.length);
+        const countP = reelEaseOutCubic((s3.local - 0.08) / 0.56);
+        const curKm = Math.round(stats.yearKm * countP);
+        const curCities = Math.round(stats.uniqueCities * countP);
+        const curCountries = Math.round(stats.uniqueCountries * countP);
+        const curDays = Math.round((stats.totalDays || 0) * countP);
 
-        const listTop = 408;
-        const cardH = 92;
-        const rowH = 114;
-        const lineX = 148;
+        // Ana biyometrik veri karti
+        const cardX = 88, cardY = 380, cardW = 904, cardH = 660;
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 36, "rgba(18,34,60,0.82)");
+        ctx.strokeStyle = "rgba(229,193,123,0.34)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
-        // Dikey rota cizgisi + rota boyunca suzulen mini ucak animasyonu
-        if (shownCountries.length > 1) {
-          const lineProgress = reelEaseOutCubic((s3.local - 0.06) / 0.56);
-          const fullH = (shownCountries.length - 1) * rowH;
-          const activeH = fullH * lineProgress;
-          const startY = listTop + cardH / 2;
-          ctx.save();
-          ctx.strokeStyle = "rgba(0,229,255,0.22)";
-          ctx.lineWidth = 4;
-          ctx.setLineDash([10, 10]);
-          ctx.beginPath();
-          ctx.moveTo(lineX, startY);
-          ctx.lineTo(lineX, startY + fullH);
-          ctx.stroke();
-
-          ctx.setLineDash([]);
-          ctx.strokeStyle = "#00e5ff";
-          ctx.lineWidth = 4.5;
-          ctx.beginPath();
-          ctx.moveTo(lineX, startY);
-          ctx.lineTo(lineX, startY + activeH);
-          ctx.stroke();
-
-          if (lineProgress > 0.02 && lineProgress < 0.99) {
-            ctx.translate(lineX, startY + activeH);
-            ctx.rotate(Math.PI / 2);
-            drawReelAirplane(ctx, 0.52);
+        // Kucuk veri kutucuklari (2x2 pasaport alanlari)
+        const earthPct = stats.yearKm > 0 ? Math.max(1, Math.round((stats.yearKm / 40075) * 100)) : 0;
+        const fields = [
+          {
+            k: "TOPLAM MESAFE / DISTANCE",
+            v: stats.yearKm > 0 ? formatInteger(curKm) + " km" : formatInteger(Math.round(stats.yearTrips * countP)) + " Gezi",
+            sub: earthPct > 0 ? `Dünya çevresinin %${earthPct}'i` : "Kayıtlı rota",
+            x: cardX + 36, y: cardY + 42, w: 400, h: 266, delay: 0.05
+          },
+          {
+            k: "ÜLKE & ŞEHİR / VISITED",
+            v: `${formatInteger(curCountries)} Ülke`,
+            sub: `${formatInteger(curCities)} farklı şehir`,
+            x: cardX + 468, y: cardY + 42, w: 400, h: 266, delay: 0.14
+          },
+          {
+            k: "FAVORİ DESTİNASYON",
+            v: stats.topCountryName || "-",
+            sub: stats.topCountryCount > 1 ? `${stats.topCountryCount} kez ziyaret` : "Yılın gözdesi",
+            x: cardX + 36, y: cardY + 344, w: 400, h: 266, delay: 0.22
+          },
+          {
+            k: "YOLDA GEÇEN SÜRE",
+            v: stats.totalDays > 0 ? `${formatInteger(curDays)} Gün` : `${formatInteger(Math.round(stats.yearTrips * countP))} Durak`,
+            sub: "Aktif keşif süresi",
+            x: cardX + 468, y: cardY + 344, w: 400, h: 266, delay: 0.30
           }
-          ctx.restore();
-        }
+        ];
 
-        shownCountries.forEach((cItem, idx) => {
-          const rp = reelEaseOutCubic((s3.local - 0.05 - idx * 0.07) / 0.22);
-          if (rp <= 0.01) return;
-          const ry = listTop + idx * rowH;
-          const cy = ry + cardH / 2;
-          const slideX = (1 - rp) * 60;
-
+        fields.forEach(f => {
+          const fp = reelEaseOutBack((s3.local - f.delay) / 0.26);
+          const fa = reelEaseOutCubic((s3.local - f.delay) / 0.18);
           ctx.save();
-          ctx.globalAlpha = s3.alpha * rp;
-
-          // Rota noktasi
-          ctx.fillStyle = "#00e5ff";
-          ctx.beginPath();
-          ctx.arc(lineX, cy, 12, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(lineX, cy, 5, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Ulke karti
-          drawRoundedRect(ctx, 192 + slideX, ry, 792, cardH, 24, "rgba(255,255,255,0.068)");
-          ctx.strokeStyle = "rgba(255,255,255,0.13)";
-          ctx.lineWidth = 2;
+          ctx.globalAlpha = s3.alpha * fa;
+          const dy = (1 - fa) * 30;
+          drawRoundedRect(ctx, f.x, f.y + dy, f.w, f.h, 24, "rgba(255,255,255,0.045)");
+          ctx.strokeStyle = "rgba(229,193,123,0.18)";
+          ctx.lineWidth = 1.5;
           ctx.stroke();
 
-          // Gercek dairesel ulke bayragi
-          drawReelFlagCircle(ctx, 246 + slideX, cy, 27, cItem.countryCode, flagMap, fontSans, "rgba(0,229,255,0.75)");
-
-          // Ulke ismi + sehir sayisi alt satiri
           ctx.textAlign = "left";
+          ctx.fillStyle = "rgba(229,193,123,0.82)";
+          ctx.font = "700 18px " + fontSans;
+          ctx.fillText(f.k, f.x + 26, f.y + dy + 48);
+
           ctx.fillStyle = "#ffffff";
-          ctx.font = "800 34px " + fontSans;
-          const countryTitle = fitCanvasLineWithEllipsis(ctx, cItem.country, 460);
-          ctx.fillText(countryTitle, 296 + slideX, cItem.cityCount > 0 ? cy + 2 : cy + 11);
+          ctx.font = "800 50px " + fontSans;
+          const fitV = fitCanvasLineWithEllipsis(ctx, f.v, f.w - 52);
+          ctx.fillText(fitV, f.x + 26, f.y + dy + 148);
 
-          if (cItem.cityCount > 0) {
-            ctx.fillStyle = "rgba(210,234,255,0.72)";
-            ctx.font = "600 20px " + fontSans;
-            const subTxt = cItem.citiesPreview ? fitCanvasLineWithEllipsis(ctx, cItem.citiesPreview, 440) : `${cItem.cityCount} şehir`;
-            ctx.fillText(subTxt, 296 + slideX, cy + 31);
-          }
-
-          if (cItem.date) {
-            ctx.textAlign = "right";
-            ctx.fillStyle = primaryColor;
-            ctx.font = "700 23px " + fontSans;
-            ctx.fillText(formatDate(cItem.date), 952 + slideX, cy + 8);
-            ctx.textAlign = "left";
-          }
+          ctx.fillStyle = "rgba(210,228,248,0.72)";
+          ctx.font = "600 23px " + fontSans;
+          ctx.fillText(fitCanvasLineWithEllipsis(ctx, f.sub, f.w - 52), f.x + 26, f.y + dy + 214);
           ctx.restore();
         });
 
-        if (extraCount > 0) {
-          const ep = reelEaseOutCubic((s3.local - 0.55) / 0.22);
-          ctx.save();
-          ctx.globalAlpha = s3.alpha * ep;
-          const ey = listTop + shownCountries.length * rowH + 8;
-          drawRoundedRect(ctx, 192, ey, 320, 56, 28, "rgba(97,176,255,0.16)");
-          ctx.fillStyle = "#9ecbff";
-          ctx.font = "700 26px " + fontSans;
-          ctx.fillText(`+${extraCount} ülke daha`, 228, ey + 37);
-          ctx.restore();
-        }
-
-        // Guvenli yerel (data:image/) ani fotograflari varsa alt polaroid seridi
+        // Alt kisim: Kullanici fotograflari varsa pasaport ani polaroidleri, yoksa bayrak koleksiyonu
         if (Array.isArray(preloadedImgs) && preloadedImgs.length > 0) {
-          const baseY = 1280;
-          const count = preloadedImgs.length;
-          const cardW = 260, cardH = 310;
-          const gap = 36;
-          const totalW = count * cardW + (count - 1) * gap;
-          const startX = (1080 - totalW) / 2;
+          const baseY = 1130;
+          const cnt = preloadedImgs.length;
+          const cw = 266, ch = 324, gap = 36;
+          const startX = (1080 - (cnt * cw + (cnt - 1) * gap)) / 2;
 
           preloadedImgs.forEach((img, idx) => {
-            const pp = reelEaseOutBack((s3.local - 0.35 - idx * 0.1) / 0.28);
+            const pp = reelEaseOutBack((s3.local - 0.30 - idx * 0.09) / 0.28);
             if (pp <= 0.01) return;
-            const px = startX + idx * (cardW + gap);
-            const rot = (idx - (count - 1) / 2) * 0.07;
-
+            const px = startX + idx * (cw + gap);
+            const rot = (idx - (cnt - 1) / 2) * 0.065;
             ctx.save();
             ctx.globalAlpha = s3.alpha * reelClamp01(pp);
-            ctx.translate(px + cardW / 2, baseY + cardH / 2 + (1 - reelClamp01(pp)) * 50);
+            ctx.translate(px + cw / 2, baseY + ch / 2 + (1 - reelClamp01(pp)) * 46);
             ctx.rotate(rot);
-            ctx.scale(0.82 + 0.18 * pp, 0.82 + 0.18 * pp);
+            ctx.scale(0.84 + 0.16 * pp, 0.84 + 0.16 * pp);
+            ctx.shadowColor = "rgba(0,0,0,0.45)";
+            ctx.shadowBlur = 24;
+            drawRoundedRect(ctx, -cw / 2, -ch / 2, cw, ch, 18, "#f7f0e2");
+            ctx.shadowBlur = 0;
 
-            drawRoundedRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 22, "rgba(255,255,255,0.92)");
             ctx.save();
-            const ix = -cardW / 2 + 14, iy = -cardH / 2 + 14, iw = cardW - 28, ih = cardH - 58;
+            const ix = -cw / 2 + 14, iy = -ch / 2 + 14, iw = cw - 28, ih = ch - 62;
             ctx.beginPath();
             ctx.rect(ix, iy, iw, ih);
             ctx.clip();
-            const scale = Math.max(iw / img.width, ih / img.height);
-            const dw = img.width * scale;
-            const dh = img.height * scale;
-            ctx.drawImage(img, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh);
+            const sc = Math.max(iw / img.width, ih / img.height);
+            ctx.drawImage(img, ix + (iw - img.width * sc) / 2, iy + (ih - img.height * sc) / 2, img.width * sc, img.height * sc);
             ctx.restore();
             ctx.restore();
           });
+        } else {
+          // Altin cerceveli ulke bayrak koleksiyonu
+          const codes = (Array.isArray(stats.yearCountries) && stats.yearCountries.length)
+            ? stats.yearCountries.map(c => c.countryCode).filter(Boolean).slice(0, 6)
+            : (stats.yearCountryCodes || []).slice(0, 6);
+          if (codes.length > 0) {
+            const labelP = reelEaseOutCubic((s3.local - 0.34) / 0.22);
+            ctx.save();
+            ctx.globalAlpha = s3.alpha * labelP;
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(229,193,123,0.82)";
+            ctx.font = "700 22px " + fontSans;
+            ctx.fillText("DAMGALANAN ÜLKELER", 540, 1170);
+            ctx.restore();
+
+            const spacing = codes.length <= 4 ? 148 : 128;
+            const startFx = 540 - ((codes.length - 1) * spacing) / 2;
+            codes.forEach((code, idx) => {
+              const fp = reelEaseOutBack((s3.local - 0.38 - idx * 0.06) / 0.24);
+              if (fp <= 0.01) return;
+              const fx = startFx + idx * spacing;
+              const fy = 1285;
+              ctx.save();
+              ctx.globalAlpha = s3.alpha * reelClamp01(fp);
+              drawReelFlagCircle(ctx, fx, fy, 42 * (0.4 + 0.6 * fp), code, flagMap, fontSans, "#e5c17b");
+              ctx.textAlign = "center";
+              ctx.fillStyle = "rgba(255,255,255,0.85)";
+              ctx.font = "800 20px " + fontSans;
+              ctx.fillText(code, fx, fy + 68);
+              ctx.restore();
+            });
+          }
         }
 
         ctx.restore();
       }
 
-      // SAHNE 4: Sezonun One Cikanlari & Verified Final (0.79 - 1.00)
-      const s4 = reelSceneWindow(t, 0.79, 1.0, 0.04, 0.0);
+      // ================================================================
+      // SAHNE 4: Gezgin Unvani & Altin Muhur Finali (0.835 - 1.00)
+      // ================================================================
+      const s4 = reelSceneWindow(t, 0.835, 1.0, 0.035, 0.0);
       if (s4.active) {
+        const sealRaw = (s4.local - 0.32) / 0.30;
+        // Altin muhur vurusunda mikro sarsinti
+        let fShakeX = 0, fShakeY = 0;
+        if (sealRaw > 0.20 && sealRaw < 0.55) {
+          const k = (sealRaw - 0.20) / 0.35;
+          const amp = (1 - k) * 11;
+          fShakeX = Math.sin(k * Math.PI * 5) * amp;
+          fShakeY = Math.cos(k * Math.PI * 4) * amp * 0.8;
+        }
+
         ctx.save();
         ctx.globalAlpha = s4.alpha;
+        ctx.translate(fShakeX, fShakeY);
 
-        const cardP = reelEaseOutCubic(s4.local / 0.25);
-        const cardX = 96, cardY = 260 + (1 - cardP) * 50, cardW = 888, cardH = 860;
-        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 42, "rgba(255,255,255,0.06)");
-        ctx.strokeStyle = "rgba(255,255,255,0.14)";
-        ctx.lineWidth = 2;
+        const goldGrad = ctx.createLinearGradient(240, 260, 840, 1460);
+        goldGrad.addColorStop(0, "#c89b4b");
+        goldGrad.addColorStop(0.45, "#fff0bd");
+        goldGrad.addColorStop(1, "#b8893d");
+
+        // Ust rozet + Gezgin Unvani
+        const rankP = reelEaseOutCubic(s4.local / 0.28);
+        ctx.save();
+        ctx.globalAlpha = s4.alpha * rankP;
+        drawRoundedRect(ctx, 290, 296 + (1 - rankP) * 28, 500, 56, 28, "rgba(229,193,123,0.14)");
+        ctx.strokeStyle = "rgba(229,193,123,0.48)";
+        ctx.lineWidth = 1.8;
         ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f2d694";
+        ctx.font = "800 22px " + fontSans;
+        ctx.fillText(selectedYear + " RESMİ GEZGİN ÜNVANI", 540, 332 + (1 - rankP) * 28);
 
-        ctx.textAlign = "left";
-        ctx.fillStyle = primaryColor;
-        ctx.font = "700 28px " + fontSans;
-        ctx.fillText(selectedYear + " • SEZON FİNALİ", 146, cardY + 76);
+        ctx.fillStyle = goldGrad;
+        ctx.font = "900 84px " + fontSans;
+        ctx.fillText(getPassportExplorerRank(stats), 540, 474 + (1 - rankP) * 34);
+        ctx.restore();
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 46px " + fontSans;
-        ctx.fillText("✨ Sezonun Öne Çıkanları", 146, cardY + 142);
+        // Kisa 2 satirlik kapanis ozeti
+        const sumP = reelEaseOutCubic((s4.local - 0.14) / 0.26);
+        ctx.save();
+        ctx.globalAlpha = s4.alpha * sumP;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(232,240,252,0.88)";
+        ctx.font = "600 32px " + fontSans;
+        const line1 = `${formatInteger(stats.uniqueCountries)} ülke, ${formatInteger(stats.uniqueCities)} şehir pasaporta işlendi.`;
+        const line2 = stats.yearKm > 0
+          ? `Toplam ${formatInteger(stats.yearKm)} km iz bırakıldı.`
+          : `${formatInteger(stats.yearTrips)} unutulmaz durak tamamlandı.`;
+        ctx.fillText(line1, 540, 574 + (1 - sumP) * 20);
+        ctx.fillStyle = "rgba(229,193,123,0.82)";
+        ctx.fillText(line2, 540, 626 + (1 - sumP) * 20);
+        ctx.restore();
 
-        const storyLines = [
-          stats.yearKm > 0
-            ? `Bu yıl tam ${formatInteger(stats.yearKm)} km yol katederek sınırları aştım.`
-            : `Bu yıl ${formatInteger(stats.yearTrips)} seyahat kaydı ile yeni rotalar keşfettim.`,
-          `${formatInteger(stats.uniqueCities)} farklı şehirde yeni anılar biriktirdim.`,
-          stats.totalDays > 0
-            ? `${formatInteger(stats.totalDays)} günlük eşsiz bir keşif yolculuğu tamamlandı.`
-            : `${formatInteger(stats.uniqueCountries)} farklı ülkede unutulmaz anlar yaşadım.`,
-          stats.topCountryName
-            ? `Favori rotam: ${stats.topCountryName}${stats.topCountryCount > 1 ? " (" + stats.topCountryCount + " ziyaret)" : ""}`
-            : "Yeni maceralar için bavullar hazır!"
-        ];
+        // Dev ALTIN MUHUR vurusu + altin parilti patlamasi
+        if (sealRaw > 0) {
+          const scx = 540, scy = 1020;
+          const slam = reelClamp01(sealRaw / 0.36);
+          const sealScale = slam < 1
+            ? (2.3 - 1.3 * reelEaseOutCubic(slam))
+            : (1 - Math.sin(Math.min(1, (sealRaw - 0.36) / 0.32) * Math.PI) * 0.05);
 
-        ctx.font = "500 32px " + fontSans;
-        let curY = cardY + 236;
-        storyLines.forEach((line, idx) => {
-          const lp = reelEaseOutCubic((s4.local - 0.1 - idx * 0.1) / 0.24);
-          const wrapped = wrapCanvasText(ctx, line, 730);
-          ctx.save();
-          ctx.globalAlpha = s4.alpha * lp;
-          const dy = (1 - lp) * 24;
-          ctx.fillStyle = primaryColor;
-          ctx.fillText("•", 148, curY + dy);
-          ctx.fillStyle = "rgba(255,255,255,0.9)";
-          wrapped.forEach((ln, li) => {
-            ctx.fillText(ln, 184, curY + dy + li * 48);
-          });
-          ctx.restore();
-          curY += wrapped.length * 48 + 34;
-        });
-
-        // Verified damga vurus animasyonu
-        const stampP = reelEaseOutBack((s4.local - 0.45) / 0.25);
-        if (stampP > 0.01) {
-          const scx = 540, scy = 1350;
-          // Sok dalgasi halkasi
-          const ringP = reelClamp01((s4.local - 0.52) / 0.3);
-          if (ringP > 0 && ringP < 1) {
+          // Altin sok dalgasi + parilti parcaciklari
+          if (sealRaw > 0.28) {
+            const burstK = reelClamp01((sealRaw - 0.28) / 0.65);
             ctx.save();
-            ctx.strokeStyle = `rgba(0,229,255,${((1 - ringP) * 0.45).toFixed(3)})`;
+            ctx.globalAlpha = s4.alpha * (1 - burstK) * 0.65;
+            ctx.strokeStyle = "#f2d694";
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.arc(scx, scy, 92 + ringP * 90, 0, Math.PI * 2);
+            ctx.arc(scx, scy, 148 + burstK * 150, 0, Math.PI * 2);
             ctx.stroke();
+
+            for (let pIdx = 0; pIdx < 20; pIdx += 1) {
+              const ang = (pIdx / 20) * Math.PI * 2 + 0.15;
+              const dist = 155 + burstK * (120 + (pIdx % 3) * 55);
+              const px = scx + Math.cos(ang) * dist;
+              const py = scy + Math.sin(ang) * dist;
+              ctx.fillStyle = pIdx % 2 === 0 ? "#fff2c6" : "#e5c17b";
+              ctx.beginPath();
+              ctx.arc(px, py, (1 - burstK) * (pIdx % 3 === 0 ? 7 : 4.5), 0, Math.PI * 2);
+              ctx.fill();
+            }
             ctx.restore();
           }
+
           ctx.save();
-          ctx.globalAlpha = s4.alpha * reelClamp01(stampP);
+          ctx.globalAlpha = s4.alpha * reelClamp01(sealRaw / 0.18);
           ctx.translate(scx, scy);
-          const sc = 1.9 - 0.9 * stampP;
-          ctx.scale(sc, sc);
-          drawPassportStamp(ctx, 0, 0, 92, "rgba(0,229,255,0.75)", "VERIFIED");
+          ctx.scale(sealScale, sealScale);
+          ctx.rotate(-0.08);
+
+          // Dis altin muhur halkalari
+          ctx.strokeStyle = goldGrad;
+          ctx.fillStyle = "rgba(229,193,123,0.10)";
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(0, 0, 152, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([8, 7]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 134, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = goldGrad;
+          ctx.textAlign = "center";
+          ctx.font = "800 22px " + fontSans;
+          ctx.fillText("★  OFFICIAL  ★", 0, -56);
+
+          ctx.font = "900 48px " + fontSans;
+          ctx.fillText("VERIFIED", 0, 14);
+
+          ctx.font = "800 28px 'Courier New', ui-monospace, monospace";
+          ctx.fillText(String(selectedYear), 0, 68);
           ctx.restore();
         }
 
-        // Kapanis marka metni
-        const endP = reelEaseOutCubic((s4.local - 0.55) / 0.25);
+        // Kapanis marka imzasi
+        const endP = reelEaseOutCubic((s4.local - 0.45) / 0.30);
         ctx.save();
         ctx.globalAlpha = s4.alpha * endP;
         ctx.textAlign = "center";
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 54px " + fontSans;
-        ctx.fillText("My Trace", 540, 1580);
-        ctx.fillStyle = "rgba(255,255,255,0.6)";
+        ctx.font = "800 56px " + fontSans;
+        ctx.fillText("My Trace", 540, 1495);
+        ctx.fillStyle = "rgba(229,193,123,0.78)";
         ctx.font = "600 28px " + fontSans;
-        ctx.fillText("Yeni rotalarda görüşmek üzere ✈️", 540, 1636);
+        ctx.fillText("Yeni pasaport sayfalarında görüşmek üzere", 540, 1552);
         ctx.restore();
 
         ctx.restore();
@@ -7227,7 +7350,7 @@
         ...(stats.yearRouteLegs || []).flatMap(l => [l.from && l.from.countryCode, l.to && l.to.countryCode])
       ];
       if (els.reelProgressWrap) els.reelProgressWrap.hidden = false;
-      if (els.reelProgressText) els.reelProgressText.textContent = "Harita ve bayraklar hazırlanıyor...";
+      if (els.reelProgressText) els.reelProgressText.textContent = "Pasaport sayfası ve bayraklar hazırlanıyor...";
       if (els.reelProgressPct) els.reelProgressPct.textContent = "%0";
       if (els.reelProgressFill) els.reelProgressFill.style.width = "0%";
 
@@ -7236,6 +7359,7 @@
         preloadReelMapCanvas(),
         preloadReelFlags(flagCodesToLoad)
       ]);
+      const passportPageCanvas = createPassportPageCache(selectedYear, stats, mapCanvas, FONT_SANS);
 
       const mimeType = pickBestReelMimeType();
       const isMp4 = mimeType.startsWith("video/mp4");
@@ -7300,7 +7424,7 @@
       });
 
       // Ilk kareyi ciz ve kaydi baslat
-      renderReelFrame(ctx, bgCanvas, 0, selectedYear, stats, preloadedImgs, mapCanvas, flagMap, primaryColor, FONT_SANS);
+      renderReelFrame(ctx, bgCanvas, passportPageCanvas, 0, selectedYear, stats, preloadedImgs, flagMap, primaryColor, FONT_SANS);
       recorder.start(250);
 
       const durationMs = 12500;
@@ -7311,12 +7435,12 @@
           if (cancelled) { resolve(); return; }
           const elapsed = now - startTime;
           const t = reelClamp01(elapsed / durationMs);
-          renderReelFrame(ctx, bgCanvas, t, selectedYear, stats, preloadedImgs, mapCanvas, flagMap, primaryColor, FONT_SANS);
+          renderReelFrame(ctx, bgCanvas, passportPageCanvas, t, selectedYear, stats, preloadedImgs, flagMap, primaryColor, FONT_SANS);
 
-          let stageText = "Sahne 1/4 · Canlı dünya haritası ve uçuş rotası...";
-          if (t >= 0.80) stageText = "Sahne 4/4 · Final ve video derleniyor...";
-          else if (t >= 0.56) stageText = "Sahne 3/4 · Bayraklı rotalar ekleniyor...";
-          else if (t >= 0.32) stageText = "Sahne 2/4 · İstatistikler canlandırılıyor...";
+          let stageText = "Sahne 1/4 · Altın yaldızlı pasaport kapağı açılıyor...";
+          if (t >= 0.84) stageText = "Sahne 4/4 · Altın mühür ve video derleniyor...";
+          else if (t >= 0.65) stageText = "Sahne 3/4 · Seyahat sicili işleniyor...";
+          else if (t >= 0.24) stageText = "Sahne 2/4 · Vize damgaları sayfaya basılıyor...";
           setProgress(t * 100, stageText);
 
           if (elapsed < durationMs) {

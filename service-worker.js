@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-trace-v15';
+const CACHE_NAME = 'my-trace-v16';
 const ASSETS = [
   './index.html',
   './app-icon.png',
