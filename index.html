@@ -6505,7 +6505,6 @@
     function drawAuthenticVisaStamp(ctx, item, shapeIdx, inkColor, flagMap, fontSans, fallbackYear) {
       const yearMatch = String(item.date || "").match(/\b(19|20)\d{2}\b/);
       const dateTxt = yearMatch ? yearMatch[0] : (fallbackYear ? String(fallbackYear) : "VERIFIED");
-      const subTxt = (item.subtitle || item.countryCode || "ENTRY").toLocaleUpperCase("tr-TR");
       const codeTxt = item.countryCode && item.countryCode.length === 2 ? item.countryCode : "★";
 
       ctx.save();
@@ -6538,26 +6537,21 @@
         ctx.fillText(codeTxt + " ▸", x + w - 22, y + 35);
 
         // Sol dairesel ulke bayragi
-        drawReelFlagCircle(ctx, x + 64, y + 114, 34, item.countryCode, flagMap, fontSans, inkColor);
+        drawReelFlagCircle(ctx, x + 64, y + 118, 35, item.countryCode, flagMap, fontSans, inkColor);
 
-        // Ulke / sehir metni
+        // Sadece ulke ismi (dikey ortali, guclu tipografi)
         ctx.textAlign = "left";
         ctx.fillStyle = inkColor;
-        ctx.font = "900 30px " + fontSans;
-        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 224), x + 114, y + 106);
+        ctx.font = "900 34px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 224), x + 114, y + 114);
 
-        ctx.font = "700 20px " + fontSans;
-        ctx.globalAlpha *= 0.85;
-        ctx.fillText(fitCanvasLineWithEllipsis(ctx, subTxt, 224), x + 114, y + 136);
-        ctx.globalAlpha /= 0.85;
-
-        // Alt tarih kutusu
+        // Alt yil kutusu
         ctx.strokeStyle = inkColor;
         ctx.lineWidth = 2;
-        ctx.strokeRect(x + 114, y + 152, 226, 36);
+        ctx.strokeRect(x + 114, y + 146, 226, 40);
         ctx.textAlign = "center";
-        ctx.font = "800 19px 'Courier New', ui-monospace, monospace";
-        ctx.fillText(dateTxt, x + 227, y + 176);
+        ctx.font = "800 22px 'Courier New', ui-monospace, monospace";
+        ctx.fillText(dateTxt, x + 227, y + 173);
       } else if (shapeIdx === 1) {
         // SEKIL 1: Vintage Oval Pasaport Damgasi
         const rx = 186, ry = 112;
@@ -6580,25 +6574,22 @@
         ctx.font = "800 16px " + fontSans;
         ctx.fillText("★   ADMITTED   ★", 0, -68);
 
-        // Orta bayrak + baslik
-        drawReelFlagCircle(ctx, -104, -2, 29, item.countryCode, flagMap, fontSans, inkColor);
+        // Orta bayrak + sadece ulke ismi
+        drawReelFlagCircle(ctx, -104, -2, 31, item.countryCode, flagMap, fontSans, inkColor);
 
         ctx.textAlign = "left";
         ctx.fillStyle = inkColor;
-        ctx.font = "900 28px " + fontSans;
-        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 206), -62, -6);
+        ctx.font = "900 32px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 206), -60, 10);
 
-        ctx.font = "700 19px " + fontSans;
-        ctx.fillText(fitCanvasLineWithEllipsis(ctx, subTxt, 206), -62, 24);
-
-        // Alt tarih bandi
+        // Alt yil bandi
         ctx.strokeStyle = inkColor;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(-112, 46); ctx.lineTo(112, 46);
+        ctx.moveTo(-112, 44); ctx.lineTo(112, 44);
         ctx.stroke();
         ctx.textAlign = "center";
-        ctx.font = "800 19px 'Courier New', ui-monospace, monospace";
+        ctx.font = "800 22px 'Courier New', ui-monospace, monospace";
         ctx.fillText(dateTxt, 0, 74);
       } else if (shapeIdx === 2) {
         // SEKIL 2: Sekizgen Gumruk / Vize Muhru
@@ -6630,18 +6621,15 @@
         ctx.font = "800 16px " + fontSans;
         ctx.fillText("PASSPORT CONTROL  •  " + codeTxt, 0, -64);
 
-        drawReelFlagCircle(ctx, -104, 4, 30, item.countryCode, flagMap, fontSans, inkColor);
+        drawReelFlagCircle(ctx, -104, 4, 31, item.countryCode, flagMap, fontSans, inkColor);
 
         ctx.textAlign = "left";
         ctx.fillStyle = inkColor;
-        ctx.font = "900 29px " + fontSans;
-        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 210), -60, -2);
-
-        ctx.font = "700 19px " + fontSans;
-        ctx.fillText(fitCanvasLineWithEllipsis(ctx, subTxt, 210), -60, 28);
+        ctx.font = "900 33px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 210), -58, 15);
 
         ctx.textAlign = "center";
-        ctx.font = "800 19px 'Courier New', ui-monospace, monospace";
+        ctx.font = "800 22px 'Courier New', ui-monospace, monospace";
         ctx.fillText("—  " + dateTxt + "  —", 0, 76);
       } else {
         // SEKIL 3: Dairesel Yildizli Vize Madalyonu
@@ -6668,9 +6656,9 @@
         }
 
         // Ust dairesel bayrak
-        drawReelFlagCircle(ctx, 0, -56, 26, item.countryCode, flagMap, fontSans, inkColor);
+        drawReelFlagCircle(ctx, 0, -56, 27, item.countryCode, flagMap, fontSans, inkColor);
 
-        // Orta yatay serit
+        // Orta yatay serit (sadece ulke ismi)
         ctx.strokeStyle = inkColor;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
@@ -6680,13 +6668,12 @@
 
         ctx.fillStyle = inkColor;
         ctx.textAlign = "center";
-        ctx.font = "900 25px " + fontSans;
-        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 194), 0, 12);
+        ctx.font = "900 27px " + fontSans;
+        ctx.fillText(fitCanvasLineWithEllipsis(ctx, item.title, 194), 0, 13);
 
-        ctx.font = "700 17px " + fontSans;
-        ctx.fillText(fitCanvasLineWithEllipsis(ctx, subTxt, 160), 0, 56);
-        ctx.font = "800 16px 'Courier New', ui-monospace, monospace";
-        ctx.fillText(dateTxt, 0, 82);
+        // Altta sadece yil
+        ctx.font = "800 23px 'Courier New', ui-monospace, monospace";
+        ctx.fillText(dateTxt, 0, 70);
       }
 
       ctx.restore();
