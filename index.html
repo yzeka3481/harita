@@ -1210,7 +1210,7 @@
         </div>
         <div id="reelPreviewWrap" class="story-preview" hidden>
           <button id="closeReelBtn" class="story-close-btn" type="button" title="Kapat" aria-label="Reels önizlemeyi kapat">×</button>
-          <video id="reelPreviewVideo" controls playsinline loop muted></video>
+          <video id="reelPreviewVideo" controls playsinline muted></video>
           <p id="reelPreviewHint">Reels önizleme — kaydetmek için "Videoyu İndir" butonunu kullan.</p>
         </div>
       </article>
@@ -5916,13 +5916,23 @@
       if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
         return "";
       }
-      const candidates = [
-        "video/mp4;codecs=avc1.42E01E",
-        "video/mp4",
-        "video/webm;codecs=vp9",
-        "video/webm;codecs=vp8",
-        "video/webm"
-      ];
+      const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+      const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(ua);
+      const candidates = isSafari
+        ? [
+            "video/mp4;codecs=avc1.42E01E",
+            "video/mp4",
+            "video/webm;codecs=vp9",
+            "video/webm;codecs=vp8",
+            "video/webm"
+          ]
+        : [
+            "video/webm;codecs=vp9",
+            "video/webm;codecs=vp8",
+            "video/webm",
+            "video/mp4;codecs=avc1.42E01E",
+            "video/mp4"
+          ];
       return candidates.find(m => {
         try { return MediaRecorder.isTypeSupported(m); } catch { return false; }
       }) || "";
@@ -6145,13 +6155,11 @@
       const code = String(countryCode || "").trim().toUpperCase();
       const img = flagMap && flagMap.get(code);
 
+      // Hizli golge halkasi (shadowBlur yerine sifir gecikmeli)
       ctx.save();
-      // Yumusak alt golge
-      ctx.shadowColor = "rgba(0,0,0,0.55)";
-      ctx.shadowBlur = 14;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#0e2a4a";
+      ctx.arc(cx, cy + 2, radius + 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
       ctx.fill();
       ctx.restore();
 
@@ -6294,13 +6302,27 @@
       }];
     }
 
+    const PASSPORT_PAGE_PAD = 48;
+
     function createPassportPageCache(selectedYear, stats, mapCanvas, fontSans) {
       const pw = 948, ph = 1580;
+      const pad = PASSPORT_PAGE_PAD;
       const page = document.createElement("canvas");
-      page.width = pw;
-      page.height = ph;
+      page.width = pw + pad * 2;
+      page.height = ph + pad * 2;
       const pctx = page.getContext("2d");
       if (!pctx) return page;
+
+      pctx.save();
+      pctx.translate(pad, pad);
+
+      // 0. Golgeyi yalnizca bir kez on-bellekte ciz (her karede shadowBlur takilmasini onler!)
+      pctx.save();
+      pctx.shadowColor = "rgba(0,0,0,0.55)";
+      pctx.shadowBlur = 38;
+      pctx.shadowOffsetY = 16;
+      drawRoundedRect(pctx, 0, 0, pw, ph, 38, "#f1e6d2");
+      pctx.restore();
 
       // 1. Krem/fildisi guvenlikli pasaport kagidi gradyani
       const paperGrad = pctx.createLinearGradient(0, 0, pw, ph);
@@ -6416,7 +6438,8 @@
       pctx.fillText(mrz1, pw / 2, mrzY + 34);
       pctx.fillText(mrz2, pw / 2, mrzY + 74);
 
-      pctx.restore();
+      pctx.restore(); // clip sonu
+      pctx.restore(); // pad translate sonu
       return page;
     }
 
@@ -6725,27 +6748,29 @@
           ctx.save();
           ctx.globalAlpha = s1.alpha * Math.min(1, flipP * 1.4);
           drawRoundedRect(ctx, covX + 8, covY + 8, covW - 16, covH - 16, 32, "#f3e8d4");
-          ctx.drawImage(passportPageCanvas, covX + 8, covY + 8, covW - 16, covH - 16);
+          const pad = PASSPORT_PAGE_PAD;
+          ctx.drawImage(
+            passportPageCanvas,
+            pad, pad, passportPageCanvas.width - pad * 2, passportPageCanvas.height - pad * 2,
+            covX + 8, covY + 8, covW - 16, covH - 16
+          );
           ctx.restore();
         }
 
-        // Kapak golgesi
+        // Kapak golgesi (shadowBlur yerine hizli katmanli golge)
         const scaleX = Math.max(0.02, 1 - flipP * 0.98);
         ctx.save();
         ctx.translate(covX, covY + covH / 2);
         ctx.scale(scaleX, 1);
         ctx.translate(0, -covH / 2);
 
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.68)";
-        ctx.shadowBlur = 46;
-        ctx.shadowOffsetY = 22;
+        drawRoundedRect(ctx, -14, 10, covW + 28, covH + 26, 52, "rgba(0,0,0,0.22)");
+        drawRoundedRect(ctx, -6, 14, covW + 12, covH + 14, 46, "rgba(0,0,0,0.34)");
         const coverGrad = ctx.createLinearGradient(0, 0, covW, covH);
         coverGrad.addColorStop(0, "#122440");
         coverGrad.addColorStop(0.5, "#0d1b33");
         coverGrad.addColorStop(1, "#091326");
         drawRoundedRect(ctx, 0, 0, covW, covH, 42, coverGrad);
-        ctx.restore();
 
         // Sol cilt dikis hatti
         ctx.fillStyle = "rgba(0,0,0,0.34)";
@@ -6858,17 +6883,12 @@
         const pageX = 66 + shakeX;
         const pageY = 148 + shakeY;
 
-        // Pasaport sayfasi alt golgesi + on-islenmis krem guvenlik kagidi
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.58)";
-        ctx.shadowBlur = 44;
-        ctx.shadowOffsetY = 18;
+        // On-islenmis krem guvenlik kagidi (golgesi on-bellekte hazir - sifir takilma!)
         if (passportPageCanvas) {
-          ctx.drawImage(passportPageCanvas, pageX, pageY);
+          ctx.drawImage(passportPageCanvas, pageX - PASSPORT_PAGE_PAD, pageY - PASSPORT_PAGE_PAD);
         } else {
           drawRoundedRect(ctx, pageX, pageY, 948, 1580, 38, "#f3e8d4");
         }
-        ctx.restore();
 
         // Canli damga sayaci rozeti (sag ust kose)
         const counterText = `${stampedCount} / ${count} DAMGA`;
@@ -7089,10 +7109,8 @@
             ctx.translate(px + cw / 2, baseY + ch / 2 + (1 - reelClamp01(pp)) * 46);
             ctx.rotate(rot);
             ctx.scale(0.84 + 0.16 * pp, 0.84 + 0.16 * pp);
-            ctx.shadowColor = "rgba(0,0,0,0.45)";
-            ctx.shadowBlur = 24;
+            drawRoundedRect(ctx, -cw / 2 + 4, -ch / 2 + 10, cw, ch, 18, "rgba(0,0,0,0.34)");
             drawRoundedRect(ctx, -cw / 2, -ch / 2, cw, ch, 18, "#f7f0e2");
-            ctx.shadowBlur = 0;
 
             ctx.save();
             const ix = -cw / 2 + 14, iy = -ch / 2 + 14, iw = cw - 28, ih = ch - 62;
@@ -7335,8 +7353,14 @@
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1920;
+      // Tarayicida captureStream zaman damgalarinin kesintisiz akmasi icin canvas'i gizli olarak DOM'a bagla
+      canvas.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;";
+      document.body.appendChild(canvas);
+      const cleanupCanvas = () => {
+        try { if (canvas.parentNode) canvas.parentNode.removeChild(canvas); } catch {}
+      };
       const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+      if (!ctx) { cleanupCanvas(); return; }
 
       const FONT_SANS = "'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
       const primaryColor = (getComputedStyle(document.documentElement).getPropertyValue("--primary") || "").trim() || "#61b0ff";
@@ -7375,6 +7399,7 @@
         recorder = new MediaRecorder(stream, recOptions);
       } catch (err) {
         console.error("Reels MediaRecorder init error:", err);
+        cleanupCanvas();
         alert("Video kaydedici başlatılamadı. Lütfen tekrar deneyin veya görsel Story oluşturun.");
         return;
       }
@@ -7404,6 +7429,7 @@
             if (recorder && recorder.state !== "inactive") recorder.stop();
           } catch {}
           stopStreamTracks();
+          cleanupCanvas();
         }
       };
 
@@ -7423,18 +7449,21 @@
         recorder.onerror = () => resolve();
       });
 
-      // Ilk kareyi ciz ve kaydi baslat
+      // Ilk kareyi ciz ve tek parca temiz video kaydini baslat (timeslice yok -> parcali MP4 basa sarma hatasi olmaz)
       renderReelFrame(ctx, bgCanvas, passportPageCanvas, 0, selectedYear, stats, preloadedImgs, flagMap, primaryColor, FONT_SANS);
-      recorder.start(250);
+      recorder.start();
 
       const durationMs = 12500;
-      const startTime = performance.now();
+      let firstRafTime = null;
+      let lastT = 0;
 
       await new Promise(resolve => {
         const step = now => {
           if (cancelled) { resolve(); return; }
-          const elapsed = now - startTime;
-          const t = reelClamp01(elapsed / durationMs);
+          if (firstRafTime === null) firstRafTime = now;
+          const elapsed = Math.max(0, now - firstRafTime);
+          const t = Math.max(lastT, reelClamp01(elapsed / durationMs));
+          lastT = t;
           renderReelFrame(ctx, bgCanvas, passportPageCanvas, t, selectedYear, stats, preloadedImgs, flagMap, primaryColor, FONT_SANS);
 
           let stageText = "Sahne 1/4 · Altın yaldızlı pasaport kapağı açılıyor...";
@@ -7446,7 +7475,9 @@
           if (elapsed < durationMs) {
             rafId = requestAnimationFrame(step);
           } else {
-            resolve();
+            // Son kareyi temizce sabitleyip kodlayiciya kisa bir nefes suresi ver
+            renderReelFrame(ctx, bgCanvas, passportPageCanvas, 1, selectedYear, stats, preloadedImgs, flagMap, primaryColor, FONT_SANS);
+            setTimeout(resolve, 180);
           }
         };
         rafId = requestAnimationFrame(step);
@@ -7457,6 +7488,7 @@
       } catch {}
       await recordingDone;
       stopStreamTracks();
+      cleanupCanvas();
       activeReelController = null;
 
       if (els.generateReelBtn) {
