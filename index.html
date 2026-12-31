@@ -6502,8 +6502,9 @@
     }
 
     // 4 farkli gercekci vize / pasaport murekkep damgasi sekli
-    function drawAuthenticVisaStamp(ctx, item, shapeIdx, inkColor, flagMap, fontSans) {
-      const dateTxt = item.date ? formatDate(item.date) : "VERIFIED";
+    function drawAuthenticVisaStamp(ctx, item, shapeIdx, inkColor, flagMap, fontSans, fallbackYear) {
+      const yearMatch = String(item.date || "").match(/\b(19|20)\d{2}\b/);
+      const dateTxt = yearMatch ? yearMatch[0] : (fallbackYear ? String(fallbackYear) : "VERIFIED");
       const subTxt = (item.subtitle || item.countryCode || "ENTRY").toLocaleUpperCase("tr-TR");
       const codeTxt = item.countryCode && item.countryCode.length === 2 ? item.countryCode : "★";
 
@@ -6979,7 +6980,7 @@
           ctx.translate(sx, sy);
           ctx.rotate(slot.rot);
           ctx.scale(slot.sc * bounceScale, slot.sc * bounceScale);
-          drawAuthenticVisaStamp(ctx, st, idx % 4, ink, flagMap, fontSans);
+          drawAuthenticVisaStamp(ctx, st, idx % 4, ink, flagMap, fontSans, selectedYear);
           ctx.restore();
         });
 
